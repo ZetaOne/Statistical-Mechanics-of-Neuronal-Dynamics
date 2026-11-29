@@ -56,7 +56,7 @@ def css(c):
     --book-side-fg: color-mix(in srgb, {fo} 12%, #ece7da);
     --book-side-muted: color-mix(in srgb, {fo} 30%, #a8a397);
     --book-side-hi: {fo};"""
-    return _css(light, dark) + readable() + PULSE
+    return _css(light, dark) + readable() + PULSE + MOBILE
 
 
 def _css(light, dark):
@@ -134,6 +134,63 @@ PULSE = """
 """
 
 
+MOBILE = """
+/* ---- phones and small tablets (book_theme.MOBILE) ---- */
+.rtools .rt.toc-btn, .side-back { display: none }
+.rtools .rt { white-space: nowrap }
+@media (max-width: 1100px) {
+  .rtools .rt.toc-btn { display: inline-flex }
+  body.side-open #side { display: block; position: fixed; top: 0; left: 0; bottom: 0; width: min(86vw, 330px); z-index: 1001;
+    overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 40px rgba(0,0,0,.45); padding-bottom: 5rem }
+  body.side-open .side-back { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45) }
+  body.side-open { overflow: hidden }
+}
+@media (max-width: 600px) {
+  .cover-title { font-size: clamp(1.9rem, 8.5vw, 2.6rem); line-height: 1.08; overflow-wrap: anywhere }
+  .chap-head h1 { font-size: 1.65rem }
+  h2 { font-size: 1.28rem }
+  .rtools { gap: 4px; max-width: calc(100vw - 16px) }
+  .rtools .rt { padding: 0 9px; font-size: 13.5px }
+  main table { font-size: .9em }
+  .box { padding: .65rem .8rem }
+}
+@media (max-width: 420px) { .toc-btn .t { display: none } .rtools .rt { padding: 0 8px; font-size: 13px } }
+@media (max-width: 600px) {
+  .rtools { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap }
+  .rtools::-webkit-scrollbar { display: none }
+  .bar { flex-wrap: nowrap; gap: 8px }
+  .bar .brand { min-width: 0; flex: 1 1 auto; white-space: normal; line-height: 1.15; font-size: 14.5px }
+  .bar .brand img { flex: none }
+  .bar .right { flex: none }
+  main, .wrap, ul.flist li { overflow-wrap: break-word; word-break: break-word }
+}
+@media (pointer: coarse) { .panel a, .panel button, .menu a { min-height: 42px; display: flex; align-items: center } }
+@media (pointer: coarse) {
+  a.tag, a.kt, .kopen, .act, .cb-copy, .cb-head a, span.row a, .btn, .rtools .rt { min-height: 42px; display: inline-flex; align-items: center }
+  #side .toc a { padding-top: .42rem; padding-bottom: .42rem }
+  .toc-part > a { padding: .35rem 0 }
+}
+"""
+
+MOBILE_JS = """<script>
+document.addEventListener('DOMContentLoaded', () => {            // book_theme: the contents drawer on small screens
+  const side = document.getElementById('side'), tools = document.querySelector('.rtools');
+  if (!side || !tools) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'rt toc-btn'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Contents');
+  b.innerHTML = '&#9776; <span class="t">Contents</span>';
+  tools.prepend(b);
+  const back = document.createElement('div'); back.className = 'side-back'; document.body.append(back);
+  const set = o => { document.body.classList.toggle('side-open', o); b.setAttribute('aria-expanded', String(o));
+    if (o) { const cur = side.querySelector('a.hl-here, a[aria-current]'); (cur || side).scrollIntoView({ block: 'center' }) } };
+  b.addEventListener('click', () => set(!document.body.classList.contains('side-open')));
+  back.addEventListener('click', () => set(false));
+  side.addEventListener('click', e => { if (e.target.closest('a')) set(false) });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false) });
+});
+</script>"""
+
+
 def readable():
     """Elements whose colours the book's own CSS fixes for a white page: make them follow the theme.
     (Checked with a contrast audit of every text element, Light and Dark: WCAG AA, 4.5:1.)"""
@@ -189,4 +246,4 @@ document.addEventListener('DOMContentLoaded', () => {
   new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
 });
-</script>""" % json.dumps(names)
+</script>""" % json.dumps(names) + "\n" + MOBILE_JS

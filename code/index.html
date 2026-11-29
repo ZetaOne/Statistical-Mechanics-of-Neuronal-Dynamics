@@ -501,6 +501,42 @@ footer a { color: var(--fg) }
   100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent) }
 }
 @media (prefers-reduced-motion: reduce) { .read-pulse { animation: none } }
+
+/* ---- phones and small tablets (book_theme.MOBILE) ---- */
+.rtools .rt.toc-btn, .side-back { display: none }
+.rtools .rt { white-space: nowrap }
+@media (max-width: 1100px) {
+  .rtools .rt.toc-btn { display: inline-flex }
+  body.side-open #side { display: block; position: fixed; top: 0; left: 0; bottom: 0; width: min(86vw, 330px); z-index: 1001;
+    overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 40px rgba(0,0,0,.45); padding-bottom: 5rem }
+  body.side-open .side-back { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45) }
+  body.side-open { overflow: hidden }
+}
+@media (max-width: 600px) {
+  .cover-title { font-size: clamp(1.9rem, 8.5vw, 2.6rem); line-height: 1.08; overflow-wrap: anywhere }
+  .chap-head h1 { font-size: 1.65rem }
+  h2 { font-size: 1.28rem }
+  .rtools { gap: 4px; max-width: calc(100vw - 16px) }
+  .rtools .rt { padding: 0 9px; font-size: 13.5px }
+  main table { font-size: .9em }
+  .box { padding: .65rem .8rem }
+}
+@media (max-width: 420px) { .toc-btn .t { display: none } .rtools .rt { padding: 0 8px; font-size: 13px } }
+@media (max-width: 600px) {
+  .rtools { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap }
+  .rtools::-webkit-scrollbar { display: none }
+  .bar { flex-wrap: nowrap; gap: 8px }
+  .bar .brand { min-width: 0; flex: 1 1 auto; white-space: normal; line-height: 1.15; font-size: 14.5px }
+  .bar .brand img { flex: none }
+  .bar .right { flex: none }
+  main, .wrap, ul.flist li { overflow-wrap: break-word; word-break: break-word }
+}
+@media (pointer: coarse) { .panel a, .panel button, .menu a { min-height: 42px; display: flex; align-items: center } }
+@media (pointer: coarse) {
+  a.tag, a.kt, .kopen, .act, .cb-copy, .cb-head a, span.row a, .btn, .rtools .rt { min-height: 42px; display: inline-flex; align-items: center }
+  #side .toc a { padding-top: .42rem; padding-bottom: .42rem }
+  .toc-part > a { padding: .35rem 0 }
+}
 </style>
 
 </head><body>
