@@ -1,0 +1,6 @@
+# Ott-Antonsen reduction of the Kuramoto model with Lorentzian frequencies (Chapter 10)
+r'=-d*r+kc/2*r*(1-r^2)
+par d=0.5,kc=1.5
+init r=0.02
+@ meth=cvode,tol=1e-9,atol=1e-9,dt=0.05,total=60
+done

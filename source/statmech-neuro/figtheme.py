@@ -1,0 +1,126 @@
+"""figtheme.py -- every book figure in two versions, for light and for dark reading themes.
+
+figkit.save() calls, in this order:
+    thicken(fig)   lines, axes and ticks K times thicker (the same in both versions)
+    -> save the light version, transparent background
+    darken(fig)    black/grey/white become their opposites, dark colours are lightened (hue kept);
+                   colour-mapped images and many-coloured fills (colormaps) are left as they are
+    -> save the dark version (figs/dark/), transparent background
+
+The reader shows figs/<name> under light themes and figs/dark/<name> under dark ones.
+"""
+import colorsys
+
+import numpy as np
+from matplotlib import colors as mcolors
+from matplotlib.collections import Collection, QuadMesh
+from matplotlib.image import AxesImage
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.text import Text
+
+K = 2.0           # line thickness factor
+T = 1.25          # text size factor: tick labels, axis labels, titles, legends, annotations
+DARK_BG = "#1a1d17"   # what "white" becomes when it is a fill (legend boxes, label backgrounds)
+
+
+def enlarge_text(fig, t=T, column_px=730, tick_px=12.5, text_px=13.5, cap=2.4):
+    """Text large enough to read where the book shows the figure (about column_px wide): at least T times
+    larger, and at least tick_px / text_px on screen, but never more than cap times the original."""
+    pt_px = column_px / (fig.get_figwidth() * 72)            # screen px per point when shown at column width
+    def size(old, px):
+        return min(old * cap, max(old * t, px / pt_px))
+    for ax in fig.axes:
+        for a, name in ((ax.xaxis, "x"), (ax.yaxis, "y")):
+            for which, ticks in (("major", a.get_major_ticks()), ("minor", a.get_minor_ticks())):
+                if ticks:
+                    ax.tick_params(axis=name, which=which, labelsize=size(ticks[0].label1.get_fontsize(), tick_px))
+    tick_labels = {id(lb) for ax in fig.axes for a in (ax.xaxis, ax.yaxis)
+                   for tk in a.get_major_ticks() + a.get_minor_ticks() for lb in (tk.label1, tk.label2)}
+    for o in fig.findobj(Text):
+        if id(o) not in tick_labels and o.get_text():
+            o.set_fontsize(size(o.get_fontsize(), text_px))
+
+
+def thicken(fig, k=K):
+    for o in fig.findobj():
+        if isinstance(o, Line2D):
+            o.set_linewidth(o.get_linewidth() * k)
+        elif isinstance(o, Collection) and not isinstance(o, QuadMesh):
+            lw = o.get_linewidths()
+            if lw is not None and len(np.atleast_1d(lw)):
+                o.set_linewidths(np.atleast_1d(lw) * k)
+        elif isinstance(o, Patch):
+            o.set_linewidth(o.get_linewidth() * k)
+    for ax in fig.axes:
+        for which in ("major", "minor"):
+            for a in (ax.xaxis, ax.yaxis):
+                t = a.get_major_ticks()[:1] if which == "major" else a.get_minor_ticks()[:1]
+                if t:
+                    w = t[0].tick1line.get_markeredgewidth()
+                    ax.tick_params(axis="x" if a is ax.xaxis else "y", which=which, width=w * k)
+
+
+def _dark(c):
+    """One RGBA colour for a dark background."""
+    r, g, b, a = mcolors.to_rgba(c)
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if s < 0.28 or l < 0.08 or l > 0.97:          # neutral (incl. bluish ink): invert the lightness
+        l2 = 0.93 - 0.82 * l
+        s2 = s * 0.5
+    else:                                          # coloured: keep the hue, lift dark ones
+        l2 = max(l, 0.64) if l < 0.64 else l
+        s2 = min(1.0, s * 1.05)
+    r, g, b = colorsys.hls_to_rgb(h, l2, s2)
+    return (r, g, b, a)
+
+
+def _is_white(c):
+    r, g, b, a = mcolors.to_rgba(c)
+    return a > 0 and min(r, g, b) > 0.94
+
+
+def _fill(c):
+    """A fill colour: white fills become the dark page colour, others as _dark."""
+    if _is_white(c):
+        r, g, b = mcolors.to_rgb(DARK_BG)
+        return (r, g, b, mcolors.to_rgba(c)[3])
+    return _dark(c)
+
+
+def _arr(cs, f):
+    cs = np.atleast_2d(cs)
+    return np.array([f(c) for c in cs]) if len(cs) else cs
+
+
+def darken(fig):
+    for o in fig.findobj():
+        if isinstance(o, (AxesImage, QuadMesh)):
+            continue
+        if isinstance(o, Line2D):
+            o.set_color(_dark(o.get_color()))
+            mfc, mec = o.get_markerfacecolor(), o.get_markeredgecolor()
+            if mcolors.to_rgba(mfc)[3] > 0:
+                o.set_markerfacecolor(_fill(mfc))
+            if mcolors.to_rgba(mec)[3] > 0:
+                o.set_markeredgecolor(_dark(mec))
+        elif isinstance(o, Text):
+            o.set_color(_dark(o.get_color()))
+            bp = o.get_bbox_patch()
+            if bp is not None:
+                bp.set_facecolor(_fill(bp.get_facecolor()))
+                bp.set_edgecolor(_dark(bp.get_edgecolor()))
+        elif isinstance(o, Collection):
+            fc = o.get_facecolors()
+            if len(fc) and len({tuple(np.round(c, 3)) for c in fc}) <= 8:      # not a colormap
+                o.set_facecolors(_arr(fc, _fill))
+            ec = o.get_edgecolors()
+            if len(ec) and len({tuple(np.round(c, 3)) for c in ec}) <= 8:
+                o.set_edgecolors(_arr(ec, _dark))
+        elif isinstance(o, Patch):
+            if o is fig.patch or any(o is ax.patch for ax in fig.axes):
+                continue
+            o.set_facecolor(_fill(o.get_facecolor()))
+            o.set_edgecolor(_dark(o.get_edgecolor()))
+    for ax in fig.axes:
+        ax.tick_params(colors=_dark(mcolors.to_rgba("#3d4650")), which="both")

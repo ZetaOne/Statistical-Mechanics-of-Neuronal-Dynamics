@@ -1,0 +1,156 @@
+{
+ "title": "Statistical Mechanics of Neuronal Dynamics",
+ "short": "StatMech of Neurons",
+ "subtitle": "Many neurons, few laws: from the Boltzmann distribution to criticality in cortex",
+ "kicker": "A book in four parts",
+ "meta": "A companion to the Wilson–Cowan book. It explains how the tools of statistical physics (ensembles, entropy, master equations, mean fields, path integrals, critical phenomena) describe networks of neurons, from the basics to current research. Every picture comes first; every simulation is computed with XPPAUT through pyauto-xpp or with short NumPy/Numba programs, and the code is one click away.",
+ "parts": [
+  {
+   "id": "part0",
+   "kicker": "Primer",
+   "title": "Statistical Mechanics in Brief",
+   "blurb": "For readers who met statistical mechanics once and want the essentials back before starting: ensembles, entropy, free energy, fluctuations and response, phase transitions, mean field and critical exponents, and random processes. Each idea comes with the picture that the rest of the book relies on.",
+   "chapters": [
+    {
+     "id": "ch00",
+     "label": 0,
+     "title": "A Statistical Mechanics Primer",
+     "subtitle": "Everything from statistical physics that this book uses, in one chapter"
+    }
+   ]
+  },
+  {
+   "id": "part1",
+   "kicker": "Part I",
+   "title": "Tools",
+   "blurb": "Why a brain needs statistics, and the three ideas that the rest of the book is built on: probability distributions over states, the Boltzmann distribution and the Ising model, and random processes in time.",
+   "chapters": [
+    {
+     "id": "ch01",
+     "title": "Why Statistical Mechanics for Brains?",
+     "subtitle": "Too many neurons to follow: ensembles, averages and laws of large numbers"
+    },
+    {
+     "id": "ch02",
+     "title": "Probability, Entropy and the Ising Model",
+     "subtitle": "Distributions over states, maximum entropy, Boltzmann weights and a first phase transition"
+    },
+    {
+     "id": "ch03",
+     "title": "Random Processes",
+     "subtitle": "Master equations, Langevin equations and the Fokker–Planck equation"
+    }
+   ]
+  },
+  {
+   "id": "part2",
+   "kicker": "Part II",
+   "title": "Equilibrium: Energy Landscapes and Memory",
+   "blurb": "Networks with symmetric connections behave like magnets: they have an energy, and their memories are its valleys. How many memories fit, and how well do such models describe real spike trains?",
+   "chapters": [
+    {
+     "id": "ch04",
+     "title": "Hopfield Networks as Spin Systems",
+     "subtitle": "Energy, attractors, and temperature as noise"
+    },
+    {
+     "id": "ch05",
+     "title": "Storage Capacity and Spin Glasses",
+     "subtitle": "Overlaps, crosstalk, the limit of 0.14 N patterns, and Gardner's volume of couplings"
+    },
+    {
+     "id": "ch06",
+     "title": "Maximum-Entropy Models of Real Neurons",
+     "subtitle": "Pairwise Ising models fitted to spike data, and what they predict"
+    }
+   ]
+  },
+  {
+   "id": "part3",
+   "kicker": "Part III",
+   "title": "Large Networks in Time",
+   "blurb": "Real networks are not in equilibrium. Mean field theory still works, in new forms: densities of membrane potentials, balanced excitation and inhibition, self-consistent chaos, and synchrony of oscillators.",
+   "chapters": [
+    {
+     "id": "ch07",
+     "title": "Population Density and Integrate-and-Fire Networks",
+     "subtitle": "Fokker–Planck for membrane potentials, firing rates and fast oscillations"
+    },
+    {
+     "id": "ch08",
+     "title": "Balanced Networks",
+     "subtitle": "Large excitation, large inhibition, small difference: irregular firing explained"
+    },
+    {
+     "id": "ch09",
+     "title": "Chaos in Random Networks",
+     "subtitle": "Dynamic mean field theory and the transition to chaos"
+    },
+    {
+     "id": "ch10",
+     "title": "Synchrony",
+     "subtitle": "Kuramoto oscillators, the Ott–Antonsen reduction and exact firing-rate equations"
+    }
+   ]
+  },
+  {
+   "id": "part4",
+   "kicker": "Part IV",
+   "title": "Fluctuations and Criticality",
+   "blurb": "Finite networks fluctuate, and fluctuations are correlated. Field theory organises the corrections to mean field; near a critical point they take over, giving avalanches and power laws like those measured in cortex.",
+   "chapters": [
+    {
+     "id": "ch11",
+     "title": "Finite Size and Correlations",
+     "subtitle": "System-size expansion, linear response and pairwise correlations"
+    },
+    {
+     "id": "ch12",
+     "title": "Field Theory and the Loop Expansion",
+     "subtitle": "Response fields, propagators, Feynman diagrams and effective actions"
+    },
+    {
+     "id": "ch13",
+     "title": "Criticality and Neuronal Avalanches",
+     "subtitle": "Branching processes, directed percolation, self-organised criticality and subsampling"
+    },
+    {
+     "id": "ch14",
+     "title": "Where Next",
+     "subtitle": "Open questions and how the pieces fit"
+    }
+   ]
+  },
+  {
+   "id": "appx",
+   "kicker": "Appendices",
+   "title": "Tools and Reference",
+   "blurb": "The mathematics used in the book, the code behind the figures, a notation table and a reading list.",
+   "chapters": [
+    {
+     "id": "appA",
+     "appendix": true,
+     "letter": "A",
+     "title": "Mathematical Toolkit",
+     "subtitle": "Gaussian integrals, generating functions, saddle points and stochastic calculus"
+    },
+    {
+     "id": "appB",
+     "appendix": true,
+     "letter": "B",
+     "title": "The Code",
+     "subtitle": "pyauto-xpp, Numba, the model library and every figure script"
+    },
+    {
+     "id": "appC",
+     "appendix": true,
+     "letter": "C",
+     "title": "Notation and Reading List",
+     "subtitle": "Symbols, a glossary, and where to go next"
+    }
+   ]
+  }
+ ],
+ "report": "https://github.com/ZetaOne/Statistical-Mechanics-of-Neurons/issues",
+ "site": "https://zetaone.github.io/Statistical-Mechanics-of-Neurons/"
+}

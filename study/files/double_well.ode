@@ -1,0 +1,7 @@
+# noisy double well (Chapter 12): rare escapes over the barrier
+wiener w
+x'=x-x^3+sqrt(d)*w
+par d=0.12
+init x=-1
+@ meth=euler,dt=0.005,total=500,maxstor=200000,bound=1000
+done

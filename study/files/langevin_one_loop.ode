@@ -1,0 +1,7 @@
+# nonlinear Langevin equation (Chapter 12): the mean shifts by a*D/(2k^2) at one loop
+wiener w
+x'=-k*x+a*x^2+sqrt(d)*w
+par k=1,a=0.3,d=0.2
+init x=0
+@ meth=euler,dt=0.005,total=400,maxstor=200000,bound=1000
+done

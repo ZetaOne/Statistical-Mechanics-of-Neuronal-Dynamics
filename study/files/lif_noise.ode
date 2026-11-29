@@ -1,0 +1,8 @@
+# leaky integrate-and-fire neuron with white-noise input (Chapters 3 and 7)
+wiener w
+v'=(-v+mu+sigma*sqrt(tau)*w)/tau
+global 1 v-vth {v=vr}
+par tau=1,mu=0.8,sigma=0.3,vth=1,vr=0
+init v=0
+@ meth=euler,dt=0.001,total=50,maxstor=200000,bound=1000
+done

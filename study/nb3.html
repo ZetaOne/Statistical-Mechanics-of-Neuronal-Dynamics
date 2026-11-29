@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook 3: Langevin and integrate-and-fire · Statistical-Mechanics-of-Neurons</title>
+<meta name="description" content="Ornstein–Uhlenbeck runs against Fokker–Planck, and a noisy neuron&#x27;s rate against Siegert (XPPAUT).">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../icon-32.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<script>
+  // apply the saved display choices before the page is drawn (no flash of the wrong colours or size);
+  // new visitors get Funky 2 (Night Owl), 100 % text and the system font
+  (function () {
+    var d = document.documentElement, q = {}, DARK = {"system": null, "light": false, "dark": true, "midnight": true, "solarized-light": false, "solarized-dark": true, "nord": true, "dracula": true, "sepia": false, "contrast": true, "funky1": true, "funky2": true, "funky3": true}, FONTS = {"system": "", "serif": "", "atkinson": "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap", "lexend": "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap"}, SIZES = ["90", "100", "112", "125"];
+    function get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+    try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v }) } catch (e) {}
+    var t = q.theme || get('pyauto-xpp-theme') || 'light'; if (!(t in DARK)) t = 'light';
+    var z = q.textsize || get('pyauto-xpp-textsize') || '100'; if (SIZES.indexOf(z) < 0) z = '100';
+    var f = q.font || get('pyauto-xpp-font') || 'system'; if (!(f in FONTS)) f = 'system';
+    if (t !== 'system') d.dataset.theme = t;
+    d.dataset.textsize = z; d.dataset.font = f;
+    var dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : DARK[t];
+    d.dataset.code = dark ? 'dark' : 'light';
+    var ls = document.querySelectorAll('link[data-code]');
+    for (var i = 0; i < ls.length; i++) ls[i].media = ls[i].dataset.code === d.dataset.code ? 'all' : 'not all';
+    if (FONTS[f]) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONTS[f]; l.id = 'webfont-' + f;
+      document.head.appendChild(l);
+    }
+    window.PYX_DISPLAY = { theme: t, size: z, font: f, DARK: DARK, FONTS: FONTS, SIZES: SIZES };
+  })();
+</script>
+<link rel="stylesheet" data-code="dark" href="https://cdnjs.cloudflare.com/ajax/libs/prism-themes/1.9.0/prism-vsc-dark-plus.min.css" integrity="sha512-ML8rkwYTFNcblPFx+VLgFIT2boa6f8DDP6p6go4+FT0/mJ8DCbCgi6S0UdjtzB3hKCr1zhU+YVB0AHhIloZP8Q==" crossorigin="anonymous" referrerpolicy="no-referrer"><link rel="stylesheet" data-code="light" href="https://cdnjs.cloudflare.com/ajax/libs/prism-themes/1.9.0/prism-vs.min.css" integrity="sha512-Jn4HzkCnzA7Bc+lbSQHAMeen0EhSTy71o9yJbXZtQx9VvozKVBV/2zfR3VyuDFIxGvHgbOMMNvb80l+jxFBC1Q==" crossorigin="anonymous" referrerpolicy="no-referrer"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color-scheme: light dark;
+  --bg: #f4f4f2;
+  --fg: #1d1d1b;
+  --muted: #6b6b66;
+  --bar: #ffffff;
+  --line: #d8d8d2;
+  --desk: #5c6670;
+  --panel-bar: #e6e6e1;
+  --panel-bar-active: #d5dbe3;
+  --hint: #e8ebee;
+  --hint-muted: #c3cad1;
+  --accent: #2f5d8a;
+  --accent-fg: #ffffff;
+  --term-bg: #1b1c1e;
+  --term-head: #26282b;
+  --term-fg: #e4e4e0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #18191b;
+    --fg: #e6e6e3;
+    --muted: #9a9a95;
+    --bar: #222326;
+    --line: #34363a;
+    --desk: #2a3038;
+    --panel-bar: #34363a;
+    --panel-bar-active: #3d4652;
+    --accent: #4b7fb3;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #18191b;
+  --fg: #e6e6e3;
+  --muted: #9a9a95;
+  --bar: #222326;
+  --line: #34363a;
+  --desk: #2a3038;
+  --panel-bar: #34363a;
+  --panel-bar-active: #3d4652;
+  --accent: #4b7fb3;
+}
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #0b1426;
+  --fg: #dbe4f3;
+  --muted: #8ea0bf;
+  --bar: #101d36;
+  --line: #22355a;
+  --desk: #14274a;
+  --panel-bar: #1c3158;
+  --panel-bar-active: #26437a;
+  --hint: #dbe4f3;
+  --hint-muted: #8ea0bf;
+  --accent: #3d7bd9;
+  --term-bg: #08101f;
+  --term-head: #101d36;
+  --term-fg: #cfdcf2;
+}
+:root[data-theme='solarized-light'] {
+  color-scheme: light;
+  --bg: #fdf6e3;
+  --fg: #586e75;
+  --muted: #93a1a1;
+  --bar: #eee8d5;
+  --line: #d9d2bd;
+  --desk: #586e75;
+  --panel-bar: #eee8d5;
+  --panel-bar-active: #e4dcc3;
+  --hint: #fdf6e3;
+  --hint-muted: #eee8d5;
+  --accent: #268bd2;
+  --term-bg: #002b36;
+  --term-head: #073642;
+  --term-fg: #93a1a1;
+}
+:root[data-theme='solarized-dark'] {
+  color-scheme: dark;
+  --bg: #002b36;
+  --fg: #93a1a1;
+  --muted: #657b83;
+  --bar: #073642;
+  --line: #0f4a59;
+  --desk: #0a3a47;
+  --panel-bar: #073642;
+  --panel-bar-active: #0f4a59;
+  --hint: #93a1a1;
+  --hint-muted: #657b83;
+  --accent: #268bd2;
+  --term-bg: #001f27;
+  --term-head: #073642;
+  --term-fg: #93a1a1;
+}
+:root[data-theme='nord'] {
+  color-scheme: dark;
+  --bg: #2e3440;
+  --fg: #e5e9f0;
+  --muted: #a3acbd;
+  --bar: #3b4252;
+  --line: #4c566a;
+  --desk: #434c5e;
+  --panel-bar: #3b4252;
+  --panel-bar-active: #4c566a;
+  --hint: #eceff4;
+  --hint-muted: #d8dee9;
+  --accent: #5e81ac;
+  --term-bg: #242933;
+  --term-head: #2e3440;
+  --term-fg: #d8dee9;
+}
+:root[data-theme='dracula'] {
+  color-scheme: dark;
+  --bg: #21222c;
+  --fg: #f8f8f2;
+  --muted: #a4a7c4;
+  --bar: #282a36;
+  --line: #44475a;
+  --desk: #343746;
+  --panel-bar: #44475a;
+  --panel-bar-active: #6272a4;
+  --hint: #f8f8f2;
+  --hint-muted: #bd93f9;
+  --accent: #bd93f9;
+  --accent-fg: #21222c;
+  --term-bg: #191a21;
+  --term-head: #282a36;
+  --term-fg: #f8f8f2;
+}
+:root[data-theme='sepia'] {
+  color-scheme: light;
+  --bg: #f4ecd8;
+  --fg: #4b3b2a;
+  --muted: #8a7558;
+  --bar: #faf4e6;
+  --line: #ddcfb0;
+  --desk: #7a6344;
+  --panel-bar: #ebdfc4;
+  --panel-bar-active: #dccaa3;
+  --hint: #faf4e6;
+  --hint-muted: #f1e6cc;
+  --accent: #8b5a2b;
+  --term-bg: #2b2117;
+  --term-head: #3a2d20;
+  --term-fg: #eadcc3;
+}
+:root[data-theme='contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #ffffff;
+  --muted: #e0e0e0;
+  --bar: #000000;
+  --line: #ffffff;
+  --desk: #000000;
+  --panel-bar: #000000;
+  --panel-bar-active: #1a1a1a;
+  --hint: #ffffff;
+  --hint-muted: #ffff00;
+  --accent: #ffff00;
+  --accent-fg: #000000;
+  --term-bg: #000000;
+  --term-head: #000000;
+  --term-fg: #ffffff;
+}
+/* Fairy Floss, github.com/sailorhg/fairyfloss (MIT): palette on the page around XPP, with a glow behind the windows */
+:root[data-theme='funky1'] {
+  color-scheme: dark;
+  --bg: #4a4466;
+  --fg: #f8f8f2;
+  --muted: #cbc4e6;
+  --bar: #5a5475;
+  --line: #716799;
+  --desk: radial-gradient(circle at 12% 18%, #ffb8d155 0, transparent 42%),
+    radial-gradient(circle at 88% 28%, #c2ffdf50 0, transparent 42%),
+    radial-gradient(circle at 50% 100%, #c5a3ff48 0, transparent 50%),
+    #5a5475;
+  --panel-bar: #716799;
+  --panel-bar-active: #8077a8;
+  --hint: #f8f8f2;
+  --hint-muted: #fff352;
+  --accent: #ffb8d1;
+  --accent-fg: #3f3a56;
+  --term-bg: #3f3a56;
+  --term-head: #4a4466;
+  --term-fg: #f8f8f2;
+  --stripe: linear-gradient(90deg, #ffb8d1, #c5a3ff, #c2ffdf, #fff352, #ff857f);
+}
+/* Night Owl, github.com/sdras/night-owl-vscode-theme (MIT): palette on the page around XPP, with a glow behind the windows */
+:root[data-theme='funky2'] {
+  color-scheme: dark;
+  --bg: #01111d;
+  --fg: #d6deeb;
+  --muted: #7e97ac;
+  --bar: #011627;
+  --line: #1d3b53;
+  --desk: radial-gradient(circle at 12% 18%, #82aaff55 0, transparent 42%),
+    radial-gradient(circle at 88% 28%, #c792ea50 0, transparent 42%),
+    radial-gradient(circle at 50% 100%, #addb6748 0, transparent 50%),
+    #011627;
+  --panel-bar: #0b2942;
+  --panel-bar-active: #1d3b53;
+  --hint: #d6deeb;
+  --hint-muted: #7fdbca;
+  --accent: #82aaff;
+  --accent-fg: #011627;
+  --term-bg: #010e1a;
+  --term-head: #01111d;
+  --term-fg: #d6deeb;
+  --stripe: linear-gradient(90deg, #82aaff, #c792ea, #7fdbca, #addb67, #f78c6c);
+}
+/* Synthwave '84, github.com/robb0wen/synthwave-vscode (MIT): palette on the page around XPP, with a glow behind the windows */
+:root[data-theme='funky3'] {
+  color-scheme: dark;
+  --bg: #1e1a2b;
+  --fg: #ffffff;
+  --muted: #b6b1d0;
+  --bar: #241b2f;
+  --line: #463465;
+  --desk: radial-gradient(circle at 12% 18%, #ff7edb55 0, transparent 42%),
+    radial-gradient(circle at 88% 28%, #36f9f650 0, transparent 42%),
+    radial-gradient(circle at 50% 100%, #fede5d48 0, transparent 50%),
+    #262335;
+  --panel-bar: #34294f;
+  --panel-bar-active: #463465;
+  --hint: #ffffff;
+  --hint-muted: #fede5d;
+  --accent: #ff7edb;
+  --accent-fg: #241b2f;
+  --term-bg: #171520;
+  --term-head: #241b2f;
+  --term-fg: #f4eee4;
+  --stripe: linear-gradient(90deg, #ff7edb, #36f9f6, #fede5d, #f97e72, #72f1b8);
+}
+
+/* ---- toolbar and menus (shared by the main page and the manual) ------------- */
+* { box-sizing: border-box }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 40; padding: 8px 12px; background: var(--bar); color: var(--fg); border: 1px solid var(--line); border-radius: 4px }
+.skip:focus { left: 8px }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 6px 12px;
+       min-height: 48px; background: var(--bar); border-bottom: 1px solid var(--line); font-size: .875rem }
+/* funky themes: a multi-coloured stripe under the toolbar (as XPPAUT-Web) */
+:root[data-theme^='funky'] .bar { border-bottom: 3px solid transparent; border-image: var(--stripe) 1 }
+.brand { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; color: var(--fg); text-decoration: none; white-space: nowrap }
+.brand img { width: 22px; height: 22px; border-radius: 5px; flex: none }
+.right { margin-left: auto; display: flex; align-items: center; gap: 10px }
+.bar details { position: relative }
+.bar summary { list-style: none } .bar summary::-webkit-details-marker { display: none }
+.round { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); flex: none;
+       border-radius: 50%; background: var(--bg); color: var(--fg); cursor: pointer }
+.round:hover, details[open] > summary.round { background: var(--panel-bar-active) }
+.panel { position: absolute; z-index: 100; top: calc(100% + 6px); right: 0; display: grid; gap: 2px; min-width: 220px;
+       max-height: calc(100vh - 70px); overflow: auto; padding: 6px; background: var(--bar); border: 1px solid var(--line);
+       border-radius: 6px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25) }
+.panel button, .panel a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px;
+       background: transparent; color: var(--fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer }
+.panel button:hover, .panel a:hover, .panel button[aria-checked='true'] { background: var(--panel-bar-active) }
+.panel .head { padding: 4px 8px 2px; font-size: .75rem; color: var(--muted) }
+.swatch { display: inline-flex; width: 34px; height: 18px; overflow: hidden; border: 1px solid rgb(127 127 127 / 0.5); border-radius: 3px; flex: none }
+.swatch i { flex: 1 }
+@media (pointer: coarse) {
+  .panel button, .panel a { min-height: 44px }
+  .round { width: 40px; height: 40px }
+}
+
+
+/* ---- display: text size and font (see DISPLAY_* in make_site.py) ------------ */
+/* XPPAUT-Web's theme sets 14px on :root; here 1rem is the reader's text size */
+:root { font-size: 100%; --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
+:root[data-textsize='90'] { font-size: 90% }
+:root[data-textsize='112'] { font-size: 112% }
+:root[data-textsize='125'] { font-size: 125% }
+:root[data-font='serif'] { --font-body: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif }
+:root[data-font='atkinson'] { --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
+:root[data-font='lexend'] { --font-body: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
+body { font-family: var(--font-body) }
+code, pre, kbd, samp { font-family: var(--font-mono) }
+/* the panel */
+.dpanel { width: min(300px, calc(100vw - 24px)); gap: 0 }
+.dpanel .head { padding: 8px 8px 4px; font-weight: 600 }
+.dpanel .head:first-child { padding-top: 2px }
+.dpanel .grp { display: grid; gap: 2px }
+.dpanel .sep { height: 1px; margin: 6px 2px 0; background: var(--line) }
+.dpanel .seg { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 2px }
+.dpanel .seg button { flex-direction: column; justify-content: center; gap: 0; padding: 4px 0; border: 1px solid var(--line); text-align: center }
+.dpanel .seg button[aria-checked='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.dpanel .seg b { line-height: 1.15 }
+.dpanel .seg small { font-size: .6875rem; color: var(--muted) }
+.dpanel .fontlist button[aria-checked='true'], .dpanel .themelist button[aria-checked='true'] { box-shadow: inset 3px 0 0 var(--accent) }
+.dpanel .fontlist span { flex: 1 }
+.dpanel .fontlist small { color: var(--muted); font-size: .75rem; font-family: var(--font-body) }
+
+
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55 }
+a { color: var(--accent) }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px }
+.nav { display: flex; gap: 2px }
+.nav a { padding: 8px 10px; border-radius: 6px; color: var(--fg); text-decoration: none }
+.nav a:hover { background: var(--panel-bar-active) }
+.menu { display: none }
+h1, h2, h3 { line-height: 1.2 }
+h2 { font-size: 1.5rem; margin: 2.2rem 0 .4rem }
+.lead { color: var(--muted); margin: 0 0 1rem; max-width: 60rem }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent);
+       background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none; font-size: .9375rem; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line) }
+.btn.ghost:hover { border-color: var(--accent) }
+.btn small { font-weight: 400; opacity: .8 }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: .75rem;
+       color: var(--muted); text-decoration: none; white-space: nowrap }
+a.tag:hover { border-color: var(--accent); color: var(--fg) }
+.fig-bg { background: #fff; border-radius: 8px }
+footer { margin-top: 48px; padding: 22px 0 30px; border-top: 1px solid var(--line); background: var(--bar);
+         font-size: .84375rem; color: var(--muted) }
+footer a { color: var(--fg) }
+@media (max-width: 760px) {
+  .nav { display: none }
+  .menu { display: block }
+}
+
+
+:root[data-code='dark'] { --cb-bg: #1e1e1e; --cb-head: #252526; --cb-headfg: #c5c5c5; --cb-line: #3c3c3c; --cb-fg: #d4d4d4; --cb-num: #6e7681 }
+:root[data-code='light'] { --cb-bg: #ffffff; --cb-head: #f3f3f3; --cb-headfg: #5c5c5c; --cb-line: #dcdcdc; --cb-fg: #1f1f1f; --cb-num: #9a9a9a }
+.cb { margin: 1em 0 1.3em; border: 1px solid var(--cb-line); border-radius: 8px; overflow: hidden; background: var(--cb-bg) }
+.cb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 0 6px 0 12px;
+       background: var(--cb-head); color: var(--cb-headfg); border-bottom: 1px solid var(--cb-line); font-size: .75rem }
+.cb-head button, .cb-head a { font: inherit; color: inherit; background: transparent; border: 1px solid var(--cb-line); border-radius: 5px;
+       padding: 3px 9px; cursor: pointer; text-decoration: none }
+.cb-body { display: grid; grid-template-columns: auto 1fr; overflow-x: auto }
+.cb pre { margin: 0; padding: 12px 14px; font: .8125rem/1.55 var(--font-mono); background: transparent !important; color: var(--cb-fg);
+       tab-size: 4; overflow: visible }
+.cb pre code { font: inherit; background: transparent !important; text-shadow: none }
+.cb pre.ln { color: var(--cb-num); text-align: right; user-select: none; padding-right: 10px; border-right: 1px solid var(--cb-line) }
+.cb.out { background: color-mix(in srgb, var(--cb-bg) 94%, var(--fg)) }
+.cb.out pre { white-space: pre-wrap }
+.doc { max-width: 52rem }
+.doc img { max-width: 100%; background: #fff; border-radius: 6px }
+.doc table { border-collapse: collapse; margin: 1em 0; font-size: .9375rem }
+.doc th, .doc td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top }
+.doc code { font-size: .875em; background: color-mix(in srgb, var(--fg) 8%, transparent); padding: 1px 4px; border-radius: 4px }
+.doc pre code { background: transparent; padding: 0 }
+.doc blockquote { margin: 1em 0; padding: .2em 1em; border-left: 3px solid var(--accent); color: var(--muted) }
+.crumbs { font-size: .875rem; color: var(--muted); margin: 18px 0 0 }
+.crumbs a { color: var(--muted) }
+.pagehead h1 { font-size: 1.75rem; margin: .3rem 0 .4rem; font-family: var(--font-mono) }
+.pagehead h1.prose { font-family: inherit }
+.pagehead p { margin: .2rem 0 .6rem; color: var(--muted); max-width: 52rem }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: .6rem 0 }
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 1rem 0 }
+.figs a { display: block; background: #fff; border-radius: 8px; border: 1px solid var(--line); overflow: hidden }
+.figs img { width: 100%; display: block }
+.cell-md { margin: 1.2rem 0 }
+.cell-n { font: .6875rem var(--font-mono); color: var(--muted); margin: 1rem 0 -.6rem }
+.cell-img { max-width: 100%; background: #fff; border-radius: 6px; display: block; margin: .4rem 0 1rem }
+.flist { list-style: none; padding: 0; display: grid; gap: 8px }
+.flist li { display: grid; grid-template-columns: minmax(12rem, auto) 1fr; gap: 4px 14px; padding: 10px 12px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px }
+.flist li a { font-family: var(--font-mono); font-weight: 600 }
+.flist li span { color: var(--muted) }
+@media (max-width: 760px) { .flist li { grid-template-columns: 1fr } }
+
+
+/* ---- the book in its cover's colours (book_theme.py): Light, Dark and System ---- */
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg: color-mix(in srgb, #2b2338 5%, #fbf9f3);
+    --fg: color-mix(in srgb, #2b2338 55%, #0b0c0a);
+    --muted: color-mix(in srgb, #2b2338 55%, #6a6a62);
+    --bar: color-mix(in srgb, #2b2338 6%, #ffffff);
+    --line: color-mix(in srgb, #2b2338 20%, #e9e6dc);
+    --panel-bar: color-mix(in srgb, #2b2338 10%, #f1efe7);
+    --panel-bar-active: color-mix(in srgb, #2b2338 22%, #ebe8de);
+    --accent: #2b2338;
+    --accent-fg: #ffffff;
+    --book-kicker: color-mix(in srgb, #e6bd8e 50%, #000000);
+    --book-link: color-mix(in srgb, #2b2338 80%, #e6bd8e 20%);
+    --book-side: #2b2338;
+    --book-side-fg: color-mix(in srgb, #e6bd8e 18%, #f4efe2);
+    --book-side-muted: color-mix(in srgb, #e6bd8e 35%, #c9c4b4);
+    --book-side-hi: #e6bd8e;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: color-mix(in srgb, #2b2338 38%, #0b0c0a);
+    --fg: color-mix(in srgb, #e6bd8e 10%, #ece7da);
+    --muted: color-mix(in srgb, #e6bd8e 25%, #bdb8ab);
+    --bar: color-mix(in srgb, #2b2338 55%, #0b0c0a);
+    --line: color-mix(in srgb, #2b2338 55%, #4a4a44);
+    --panel-bar: color-mix(in srgb, #2b2338 60%, #2a2a26);
+    --panel-bar-active: color-mix(in srgb, #2b2338 50%, #4a4a42);
+    --accent: #e6bd8e;
+    --accent-fg: #15140f;
+    --book-kicker: color-mix(in srgb, #e6bd8e 75%, #ffffff);
+    --book-link: color-mix(in srgb, #e6bd8e 85%, #ffffff);
+    --book-side: color-mix(in srgb, #2b2338 78%, #000000);
+    --book-side-fg: color-mix(in srgb, #e6bd8e 12%, #ece7da);
+    --book-side-muted: color-mix(in srgb, #e6bd8e 30%, #a8a397);
+    --book-side-hi: #e6bd8e;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: color-mix(in srgb, #2b2338 5%, #fbf9f3);
+    --fg: color-mix(in srgb, #2b2338 55%, #0b0c0a);
+    --muted: color-mix(in srgb, #2b2338 55%, #6a6a62);
+    --bar: color-mix(in srgb, #2b2338 6%, #ffffff);
+    --line: color-mix(in srgb, #2b2338 20%, #e9e6dc);
+    --panel-bar: color-mix(in srgb, #2b2338 10%, #f1efe7);
+    --panel-bar-active: color-mix(in srgb, #2b2338 22%, #ebe8de);
+    --accent: #2b2338;
+    --accent-fg: #ffffff;
+    --book-kicker: color-mix(in srgb, #e6bd8e 50%, #000000);
+    --book-link: color-mix(in srgb, #2b2338 80%, #e6bd8e 20%);
+    --book-side: #2b2338;
+    --book-side-fg: color-mix(in srgb, #e6bd8e 18%, #f4efe2);
+    --book-side-muted: color-mix(in srgb, #e6bd8e 35%, #c9c4b4);
+    --book-side-hi: #e6bd8e;
+} }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: color-mix(in srgb, #2b2338 38%, #0b0c0a);
+    --fg: color-mix(in srgb, #e6bd8e 10%, #ece7da);
+    --muted: color-mix(in srgb, #e6bd8e 25%, #bdb8ab);
+    --bar: color-mix(in srgb, #2b2338 55%, #0b0c0a);
+    --line: color-mix(in srgb, #2b2338 55%, #4a4a44);
+    --panel-bar: color-mix(in srgb, #2b2338 60%, #2a2a26);
+    --panel-bar-active: color-mix(in srgb, #2b2338 50%, #4a4a42);
+    --accent: #e6bd8e;
+    --accent-fg: #15140f;
+    --book-kicker: color-mix(in srgb, #e6bd8e 75%, #ffffff);
+    --book-link: color-mix(in srgb, #e6bd8e 85%, #ffffff);
+    --book-side: color-mix(in srgb, #2b2338 78%, #000000);
+    --book-side-fg: color-mix(in srgb, #e6bd8e 12%, #ece7da);
+    --book-side-muted: color-mix(in srgb, #e6bd8e 30%, #a8a397);
+    --book-side-hi: #e6bd8e;
+} }
+:root[data-theme='light'], :root[data-theme='dark'], :root:not([data-theme]) {
+  --paper: var(--bg); --ink: var(--fg); --rule: var(--line); --link: var(--book-link); --accent2: var(--book-kicker) }
+:root[data-theme='light'] #side, :root[data-theme='dark'] #side, :root:not([data-theme]) #side {
+  background: var(--book-side); color: var(--book-side-fg); border-right-color: transparent;
+  --ink: var(--book-side-fg); --muted: var(--book-side-muted); --accent: var(--book-side-hi); --link: var(--book-side-hi) }
+:root[data-theme='light'] #side a:hover, :root[data-theme='dark'] #side a:hover, :root:not([data-theme]) #side a:hover { color: var(--book-side-hi) }
+:root[data-theme='light'] .deckicon, :root[data-theme='dark'] .deckicon, :root:not([data-theme]) .deckicon,
+:root[data-theme='light'] .decklink a, :root[data-theme='dark'] .decklink a, :root:not([data-theme]) .decklink a { color: var(--accent-fg) }
+:root[data-theme='light'] .part, :root[data-theme='dark'] .part, :root:not([data-theme]) .part { border-top-color: var(--book-kicker) }
+:root[data-theme='light'] main a:not([class]), :root[data-theme='dark'] main a:not([class]), :root:not([data-theme]) main a:not([class]) { color: var(--link) }
+:root[data-theme='light'] .chap-head h1 a.decklink-h, :root[data-theme='dark'] .chap-head h1 a.decklink-h,
+:root:not([data-theme]) .chap-head h1 a.decklink-h { color: var(--accent) }
+:root[data-theme='light'] .cover-title, :root[data-theme='dark'] .cover-title, :root:not([data-theme]) .cover-title { color: var(--accent) }
+
+/* ---- readability (book_theme.readable) ---- */
+:root[data-theme='light'] main .decklink a, :root[data-theme='light'] main .deckicon, :root[data-theme='dark'] main .decklink a, :root[data-theme='dark'] main .deckicon, :root:not([data-theme]) main .decklink a, :root:not([data-theme]) main .deckicon { color: var(--accent-fg) }
+:root[data-theme='light'] th, :root[data-theme='dark'] th, :root:not([data-theme]) th { background: color-mix(in srgb, var(--fg) 7%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] code, :root[data-theme='dark'] code, :root:not([data-theme]) code { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] pre, :root[data-theme='dark'] pre, :root:not([data-theme]) pre { background: color-mix(in srgb, var(--fg) 5%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] main a:not([class]) code, :root[data-theme='dark'] main a:not([class]) code, :root:not([data-theme]) main a:not([class]) code { color: var(--link) }
+:root[data-theme='light'] .box.note, :root[data-theme='dark'] .box.note, :root:not([data-theme]) .box.note { background: color-mix(in srgb, var(--fg) 6%, var(--bg)) }
+:root[data-theme='light'] blockquote, :root[data-theme='dark'] blockquote, :root:not([data-theme]) blockquote { background: color-mix(in srgb, var(--book-kicker) 9%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] .animtag, :root[data-theme='dark'] .animtag, :root:not([data-theme]) .animtag { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] a.code, :root[data-theme='dark'] a.code, :root:not([data-theme]) a.code { background: color-mix(in srgb, var(--fg) 9%, var(--bg)); color: var(--fg) }
+:root[data-theme='light'] .cb pre, :root[data-theme='light'] .cb code, :root[data-theme='dark'] .cb pre, :root[data-theme='dark'] .cb code, :root:not([data-theme]) .cb pre, :root:not([data-theme]) .cb code { background: var(--cb-bg); color: var(--cb-fg) }
+:root[data-theme='light'] span.row a, :root[data-theme='dark'] span.row a, :root:not([data-theme]) span.row a { color: var(--cb-headfg); text-decoration: underline }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main .decklink a, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main .deckicon { color: var(--accent-fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) th { background: color-mix(in srgb, var(--fg) 7%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) code { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) pre { background: color-mix(in srgb, var(--fg) 5%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main a:not([class]) code { color: var(--link) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .box.note { background: color-mix(in srgb, var(--fg) 6%, var(--bg)) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) blockquote { background: color-mix(in srgb, var(--book-kicker) 9%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .animtag { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) a.code { background: color-mix(in srgb, var(--fg) 9%, var(--bg)); color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .cb pre, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .cb code { background: var(--cb-bg); color: var(--cb-fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) span.row a { color: var(--cb-headfg); text-decoration: underline }
+:root[data-code='light'] .cb-body pre.ln { color: #6e7781 }
+:root[data-code='dark'] .cb-body pre.ln { color: #9198a1 }
+:root[data-code='light'] .token.number, :root[data-code='light'] .token.boolean { color: #0a7a52 }
+.cb-head a, .cb-head .row a { color: var(--cb-headfg); text-decoration: underline }
+
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) { --muted: color-mix(in srgb, var(--fg) 92%, var(--bg)); --accent2: color-mix(in srgb, #c0407a 32%, var(--fg));
+  --book-strong: color-mix(in srgb, var(--accent) 30%, var(--fg)) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) #side .tocnum, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .side-title, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .tocnum, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .secnum, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) #side a:hover { color: var(--book-strong) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .deckicon, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .decklink a { background: color-mix(in srgb, var(--accent) 72%, #000); color: #fff }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .animtag { color: var(--fg) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .kicker, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .pkick, :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main a:not([class]), :root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main p a:not([class]) { color: var(--book-strong) }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) main p.decklink a:not([class]) { color: #fff }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .box-label { opacity: 1 }
+:root[data-theme]:not([data-theme='light']):not([data-theme='dark']) .btn:not(.ghost) { background: color-mix(in srgb, var(--accent) 72%, #000); border-color: color-mix(in srgb, var(--accent) 72%, #000); color: #fff }
+.dpanel .seg button[aria-checked='true'] small, .dpanel .seg small { color: inherit; opacity: .85 }
+
+/* ---- "Read the book": a gentle pulse that invites the reader in (stops on hover and for reduced motion) ---- */
+.read-pulse { position: relative; animation: read-pulse 2.4s ease-out infinite }
+.read-pulse:hover, .read-pulse:focus-visible { animation: none }
+@keyframes read-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); transform: scale(1) }
+  12% { transform: scale(1.035) }
+  24% { transform: scale(1) }
+  70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent) }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent) }
+}
+@media (prefers-reduced-motion: reduce) { .read-pulse { animation: none } }
+</style>
+
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="../index.html"><img src="../icon-192.png" alt="" width="22" height="22">Statistical-Mechanics-of-Neurons</a>
+  <nav class="nav" aria-label="Sections"><a href="../index.html#book">Book</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#study">Study kit</a><a href="../code/index.html">Code</a><a href="../index.html#highlights">My highlights</a></nav>
+  <div class="right">
+    <details class="display" id="themes">
+      <summary class="round" title="Display: theme, text size, font" aria-label="Display: theme, text size and font">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"
+          stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </summary>
+      <div class="panel dpanel" id="displaypanel" role="group" aria-label="Display">
+        <div class="head" id="dh-size">Text size</div>
+        <div class="grp seg" id="sizelist" role="radiogroup" aria-labelledby="dh-size"></div>
+        <div class="sep"></div>
+        <div class="head" id="dh-font">Font</div>
+        <div class="grp fontlist" id="fontlist" role="radiogroup" aria-labelledby="dh-font"></div>
+        <div class="sep"></div>
+        <div class="head" id="dh-theme">Theme (as XPPAUT-Web)</div>
+        <div class="grp themelist" id="themelist" role="radiogroup" aria-labelledby="dh-theme"></div>
+      </div>
+    </details>
+    <details class="menu"><summary class="round" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <div class="panel" role="menu"><a role="menuitem" href="../index.html#book">Book</a><a role="menuitem" href="../index.html#chapters">Chapters</a><a role="menuitem" href="../index.html#study">Study kit</a><a role="menuitem" href="../code/index.html">Code</a><a role="menuitem" href="../index.html#highlights">My highlights</a><a role="menuitem" href="https://zetaone.github.io/Wilson-Cowan-Notebook/" target="_blank" rel="noopener">Wilson&ndash;Cowan book</a></div></details>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Library</a> / <a href="../index.html#study">Study kit</a> / 03_langevin_integrate_and_fire.ipynb</p>
+<div class="pagehead"><h1 class="prose">Notebook 3: Langevin and integrate-and-fire</h1><p>Ornstein&ndash;Uhlenbeck runs against Fokker&ndash;Planck, and a noisy neuron's rate against Siegert (XPPAUT).</p>
+<div class="row"><a class="tag" href="../statmech-neuro.html#ch03">Ch. 3 &middot; Random Processes</a> <a class="tag" href="../statmech-neuro.html#ch07">Ch. 7 &middot; Population Density and Integrate-and-Fire Networks</a></div>
+<div class="row"><a class="btn" href="https://zetaone.github.io/pyauto-xpp/editor/?open=https://zetaone.github.io/Statistical-Mechanics-of-Neurons/study/files/03_langevin_integrate_and_fire.ipynb" target="_blank" rel="noopener" title="Runs on your computer through pyauto-xpp">Open in editor</a><a class="btn ghost" href="files/03_langevin_integrate_and_fire.ipynb" download>Download 03_langevin_integrate_and_fire.ipynb</a><a class="btn ghost" href="files/03_langevin_integrate_and_fire.py" download>03_langevin_integrate_and_fire.py</a></div></div>
+<div class="cell-md doc"><h1
+id="langevin-fokkerplanck-and-the-noisy-integrate-and-fire-neuron-chapters-3-and-7">3.
+Langevin, Fokker–Planck and the noisy integrate-and-fire neuron
+(Chapters 3 and 7)</h1>
+<p><strong>Picture first:</strong> a cloud of points drifts and spreads;
+with a threshold it leaks out at the top, and that flux is the firing
+rate. Simulations: XPPAUT via pyauto-xpp.</p>
+</div>
+<div class="cb"><div class="cb-head"><span>In [1] &middot; 5 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+2
+3
+4
+5</pre><pre><code class="language-python">import numpy as np, matplotlib.pyplot as plt
+from numba import njit
+plt.rcParams.update({&quot;figure.figsize&quot;: (7, 4.2), &quot;axes.spines.top&quot;: False, &quot;axes.spines.right&quot;: False})
+import pyxpp
+load = lambda name: pyxpp.load(text=open(f&#x27;ode/{name}.ode&#x27;).read())</code></pre></div></div>
+<div class="cb"><div class="cb-head"><span>In [2] &middot; 6 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+2
+3
+4
+5
+6</pre><pre><code class="language-python">m = load(&#x27;ornstein_uhlenbeck&#x27;); finals = []
+for k in range(300):
+    m.set(x=2.0); tr = m.run(total=1.0); finals.append(tr[&#x27;x&#x27;][-1])
+xs = np.linspace(-1.5, 3, 200); mu, s2 = 2*np.exp(-1), 0.25*(1-np.exp(-2))
+plt.hist(finals, bins=30, density=True, alpha=.5); plt.plot(xs, np.exp(-(xs-mu)**2/(2*s2))/np.sqrt(2*np.pi*s2), &#x27;k&#x27;)
+plt.title(&#x27;Ornstein-Uhlenbeck at t = 1: 300 runs vs Fokker-Planck&#x27;);</code></pre></div></div>
+<img class="cell-img" loading="lazy" src="nb/nb3_1.png" alt="output figure">
+<div class="cb"><div class="cb-head"><span>In [3] &middot; 7 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</pre><pre><code class="language-python">from scipy.integrate import quad
+from scipy.special import erfcx
+siegert = lambda mu, sig: 1 / (np.sqrt(np.pi) * quad(lambda u: erfcx(-u), -mu/sig, (1-mu)/sig)[0])
+m = load(&#x27;lif_noise&#x27;); m.set(mu=0.8, sigma=0.3); tr = m.run(total=50)
+v = np.asarray(tr[&#x27;v&#x27;]); n = (np.diff(v) &lt; -0.5).sum()
+print(&#x27;spikes per membrane time constant: simulation&#x27;, n / 50, &#x27; Siegert&#x27;, round(siegert(0.8, 0.3), 3))
+plt.plot(tr.t[:20000], v[:20000]); plt.axhline(1, color=&#x27;C1&#x27;, ls=&#x27;--&#x27;); plt.xlabel(&#x27;time&#x27;); plt.ylabel(&#x27;V&#x27;);</code></pre></div></div>
+<div class="cb out"><pre>spikes per membrane time constant: simulation 0.26  Siegert 0.257
+</pre></div>
+<img class="cell-img" loading="lazy" src="nb/nb3_2.png" alt="output figure">
+<div class="cell-md doc"><p><strong>Try:</strong> sweep <code>mu</code> from 0.4 to 1.6 at
+<code>sigma</code> = 0.1, 0.3, 0.6 and compare the rates with Siegert’s
+formula (Figure 7.2).</p>
+</div>
+</div>
+</main>
+<footer><div class="wrap">
+  <p><b style="color:var(--fg)">Statistical-Mechanics-of-Neurons</b>: Statistical Mechanics of Neuronal Dynamics, a book from a statistical-mechanics primer to
+     criticality, with slides, code and a study kit. ODE models and moderate networks are simulated with Bard Ermentrout's
+     <a href="https://sites.pitt.edu/~phase/bard/bardware/xpp/xpp.html" target="_blank" rel="noopener">XPPAUT</a>
+     through <a href="https://zetaone.github.io/pyauto-xpp/">pyauto-xpp</a>, large stochastic networks with Numba and brian2.</p>
+  <p><a href="https://zetaone.github.io/pyauto-xpp/">pyauto-xpp</a> &middot; <a href="https://zetaone.github.io/XPPAUT-Web/">XPPAUT-Web</a> &middot; <a href="https://zetaone.github.io/Wilson-Cowan-Notebook/">Wilson-Cowan-Notebook</a> &middot; <a href="https://zetaone.github.io/NLD-Computational-Neuroscience/">More books</a></p>
+  <p>Made by <a href="https://github.com/ZetaOne">JKG</a> + Claude &middot; <a href="https://github.com/ZetaOne/Statistical-Mechanics-of-Neurons">Source of this site</a></p>
+</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js" integrity="sha512-AKaNmg8COK0zEbjTdMHJAPJ0z6VeNqvRvH4/d5M4sHJbQQUToMBtodq4HaV4fa+WV2UTfoperElm66c9/8cKmQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js" integrity="sha512-whYhDwtTmlC/NpZlCr6PSsAaLOrfjVg/iXAnC4H/dtiHawpShhT2SlIMbpIhT/IL/NrpdMm+Hq2C13+VKpHTYw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+  const D = window.PYX_DISPLAY, root = document.documentElement, $ = id => document.getElementById(id);
+  const THEMES = [{"id": "system", "name": "System (light/dark)", "swatch": ["#ffffff", "#5c6670", "#222326", "#2a3038"]}, {"id": "light", "name": "Light", "swatch": ["#ffffff", "#e6e6e1", "#5c6670", "#2f5d8a"]}, {"id": "dark", "name": "Dark", "swatch": ["#222326", "#34363a", "#2a3038", "#4b7fb3"]}, {"id": "midnight", "name": "Midnight Blue", "swatch": ["#101d36", "#1c3158", "#14274a", "#3d7bd9"]}, {"id": "solarized-light", "name": "Solarized Light", "swatch": ["#fdf6e3", "#eee8d5", "#586e75", "#268bd2"]}, {"id": "solarized-dark", "name": "Solarized Dark", "swatch": ["#002b36", "#073642", "#0a3a47", "#268bd2"]}, {"id": "nord", "name": "Nord", "swatch": ["#3b4252", "#4c566a", "#434c5e", "#5e81ac"]}, {"id": "dracula", "name": "Dracula", "swatch": ["#282a36", "#44475a", "#343746", "#bd93f9"]}, {"id": "sepia", "name": "Sepia", "swatch": ["#faf4e6", "#ebdfc4", "#7a6344", "#8b5a2b"]}, {"id": "contrast", "name": "High Contrast", "swatch": ["#000000", "#ffffff", "#000000", "#ffff00"]}, {"id": "funky1", "name": "Funky 1 (Fairy Floss)", "swatch": ["#5a5475", "#ffb8d1", "#c2ffdf", "#c5a3ff"]}, {"id": "funky2", "name": "Funky 2 (Night Owl)", "swatch": ["#011627", "#82aaff", "#c792ea", "#addb67"]}, {"id": "funky3", "name": "Funky 3 (Synthwave)", "swatch": ["#241b2f", "#ff7edb", "#36f9f6", "#fede5d"]}], FONTS = [["system", "System (default)", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"], ["serif", "Serif (Charter, Georgia)", "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"], ["atkinson", "Atkinson Hyperlegible", "'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"], ["lexend", "Lexend", "'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"]];
+  const store = {
+    get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} },
+  };
+  const changed = () => document.dispatchEvent(new CustomEvent('pyx-display'));
+  const check = (box, key, v) => { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset[key] === v)) };
+  // the code colours follow the theme: VS Code Dark+ on dark themes, Light+ on light ones
+  function setCode(scheme) {
+    const dark = D.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : D.DARK[D.theme];
+    root.dataset.code = scheme || (dark ? 'dark' : 'light');
+    for (const l of document.querySelectorAll('link[data-code]')) l.media = l.dataset.code === root.dataset.code ? 'all' : 'not all';
+  }
+  function applyTheme(id) {
+    D.theme = id;
+    if (id === 'system') delete root.dataset.theme; else root.dataset.theme = id;
+    check($('themelist'), 'theme', id);
+    setCode();
+    // the phone's status bar takes the toolbar's colour
+    const bar = getComputedStyle(root).getPropertyValue('--bar').trim(), meta = document.querySelector('meta[name="theme-color"]');
+    if (bar && meta) meta.setAttribute('content', bar);
+    changed();
+  }
+  function applySize(z) { D.size = z; root.dataset.textsize = z; check($('sizelist'), 'size', z); changed() }
+  function applyFont(f) {
+    D.font = f; root.dataset.font = f; check($('fontlist'), 'font', f);
+    // a web font is downloaded only when it is chosen
+    if (D.FONTS[f] && !$('webfont-' + f)) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = D.FONTS[f]; l.id = 'webfont-' + f;
+      l.onload = changed; document.head.append(l);
+    }
+    if (document.fonts) document.fonts.ready.then(changed);
+    changed();
+  }
+  window.pyxSetCode = setCode;
+  const button = (box, attrs, html, onclick) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio');
+    for (const k in attrs) b.dataset[k] = attrs[k];
+    b.innerHTML = html; b.addEventListener('click', onclick); box.append(b); return b;
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  for (const z of D.SIZES) {
+    const b = button($('sizelist'), { size: z }, '<b style="font-size:' + (0.95 * z / 100) + 'rem">A</b><small>' + z + '%</small>',
+      () => { applySize(z); store.set('pyauto-xpp-textsize', z) });
+    b.setAttribute('aria-label', 'Text size ' + z + '%');
+  }
+  for (const [id, name, stack] of FONTS)
+    button($('fontlist'), { font: id }, '<span style="font-family:' + esc(stack) + '">' + esc(name) + '</span>' +
+      (D.FONTS[id] ? '<small>web font</small>' : ''), () => { applyFont(id); store.set('pyauto-xpp-font', id) });
+  for (const t of THEMES)
+    button($('themelist'), { theme: t.id }, '<span class="swatch">' + t.swatch.map(c => '<i style="background:' + c + '"></i>').join('') +
+      '</span>' + esc(t.name), () => { applyTheme(t.id); store.set('pyauto-xpp-theme', t.id); closeMenus(true) });
+  applyTheme(D.theme); applySize(D.size); applyFont(D.font);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme(D.theme));
+  // printing: light code colours on white paper
+  addEventListener('beforeprint', () => setCode('light'));
+  addEventListener('afterprint', () => setCode());
+
+  // ---- toolbar menus: Esc or a click elsewhere closes them; arrows move inside --
+  const menus = () => [...document.querySelectorAll('header details')];
+  function closeMenus(refocus) {
+    for (const d of menus()) if (d.open) { d.open = false; if (refocus) d.querySelector('summary').focus() }
+  }
+  for (const d of menus()) {
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      for (const o of menus()) if (o !== d) o.open = false;
+      const items = [...d.querySelectorAll('.panel button, .panel a')];
+      (items.find(b => b.getAttribute('aria-checked') === 'true') || items[0])?.focus();
+    });
+    d.addEventListener('keydown', e => {
+      const items = [...d.querySelectorAll('.panel button, .panel a')], i = items.indexOf(document.activeElement);
+      if (!d.open || i < 0) return;
+      const go = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (go === undefined) return;
+      e.preventDefault(); items[(go + items.length) % items.length].focus();
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menus().some(d => d.open)) { e.preventDefault(); closeMenus(true) } });
+  document.addEventListener('pointerdown', e => { for (const d of menus()) if (d.open && !d.contains(e.target)) d.open = false });
+})();
+</script>
+<script>
+if (window.Prism && Prism.languages) {
+  Prism.languages.ode = {
+    'after-done': { pattern: /(^done[ \t]*\n)[\s\S]*/m, lookbehind: true, alias: 'comment' },
+    comment: [{ pattern: /(^|\s)#.*/m, lookbehind: true }, { pattern: /^\s*".*/m }],
+    keyword: { pattern: /^(\s*)(?:par(?:am)?|p|init|i|aux|number|num|done|set|global|table|wiener|markov|bdry|volt|special|only|export|options|load|keys|autokeys|ans|auto|try|else|end|for|shot|quit|msg|speed)\b|^\s*@/m, lookbehind: true },
+    property: { pattern: /^(\s*)(?:\w+'|d\w+\/dt|\w+\(t\+dt\))(?=\s*=)/m, lookbehind: true },
+    function: /\b\w+(?=\()/,
+    number: /(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?\b/i,
+    operator: /[-+*\/^=<>!]/,
+    punctuation: /[(){},;\[\]]/,
+  };
+  try { Prism.highlightAll() } catch (e) {}
+}
+for (const b of document.querySelectorAll('.cb-copy')) b.addEventListener('click', async () => {
+  const t = b.closest('.cb').querySelector('pre:not(.ln) code').textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied' } catch (e) { b.textContent = 'Select and copy' }
+  setTimeout(() => b.textContent = 'Copy', 1500);
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script><script>renderMathInElement(document.querySelector("main"),{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],ignoredTags:["script","noscript","style","textarea","pre","code"],throwOnError:false})</script>
+
+<script src="../disclaimer.js" data-key="statmech" data-mode="strip" data-report="https://github.com/ZetaOne/Statistical-Mechanics-of-Neurons/issues" defer></script>
+</body></html>

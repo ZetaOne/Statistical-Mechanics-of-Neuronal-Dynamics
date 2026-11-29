@@ -1,0 +1,7 @@
+# Ornstein-Uhlenbeck process (Chapter 3): dx = -k x dt + sqrt(D) dW
+wiener w
+x'=-k*x+sqrt(d)*w
+par k=1,d=0.5
+init x=2
+@ meth=euler,dt=0.005,total=10,maxstor=200000,bound=1000
+done

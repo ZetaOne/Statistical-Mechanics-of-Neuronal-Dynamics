@@ -1,0 +1,312 @@
+{
+ "ch00_corr": {
+  "file": "ch00_corr.svg",
+  "png": "ch00_corr.png",
+  "script": "ch00_figs.py",
+  "wide": true
+ },
+ "ch00_fdt": {
+  "file": "ch00_fdt.svg",
+  "png": "ch00_fdt.png",
+  "script": "ch00_figs.py",
+  "wide": true
+ },
+ "ch00_landau": {
+  "file": "ch00_landau.svg",
+  "png": "ch00_landau.png",
+  "script": "ch00_figs.py",
+  "wide": true
+ },
+ "ch01_ensemble": {
+  "file": "ch01_ensemble.svg",
+  "png": "ch01_ensemble.png",
+  "script": "ch01_figs.py",
+  "wide": true
+ },
+ "ch01_lln": {
+  "file": "ch01_lln.svg",
+  "png": "ch01_lln.png",
+  "script": "ch01_figs.py",
+  "wide": true
+ },
+ "ch01_micro": {
+  "file": "ch01_micro.svg",
+  "png": "ch01_micro.png",
+  "script": "ch01_figs.py",
+  "wide": true
+ },
+ "ch02_boltzmann": {
+  "file": "ch02_boltzmann.svg",
+  "png": "ch02_boltzmann.png",
+  "script": "ch02_figs.py",
+  "wide": true
+ },
+ "ch02_meanfield": {
+  "file": "ch02_meanfield.svg",
+  "png": "ch02_meanfield.png",
+  "script": "ch02_figs.py",
+  "wide": true
+ },
+ "ch02_noisyneuron": {
+  "file": "ch02_noisyneuron.svg",
+  "png": "ch02_noisyneuron.png",
+  "script": "ch02_figs.py",
+  "wide": false
+ },
+ "ch02_snapshots": {
+  "file": "ch02_snapshots.svg",
+  "png": "ch02_snapshots.png",
+  "script": "ch02_figs.py",
+  "wide": true
+ },
+ "ch03_fpgif": {
+  "file": "ch03_fpgif_still.png",
+  "gif": "ch03_fpgif.gif",
+  "script": "ch03_figs.py",
+  "still": "ch03_fpgif_still.png",
+  "wide": false
+ },
+ "ch03_lif": {
+  "file": "ch03_lif.svg",
+  "png": "ch03_lif.png",
+  "script": "ch03_figs.py",
+  "wide": true
+ },
+ "ch03_master": {
+  "file": "ch03_master.svg",
+  "png": "ch03_master.png",
+  "script": "ch03_figs.py",
+  "wide": true
+ },
+ "ch03_ou": {
+  "file": "ch03_ou.svg",
+  "png": "ch03_ou.png",
+  "script": "ch03_figs.py",
+  "wide": true
+ },
+ "ch04_basins": {
+  "file": "ch04_basins.svg",
+  "png": "ch04_basins.png",
+  "script": "ch04_figs.py",
+  "wide": false
+ },
+ "ch04_landscape": {
+  "file": "ch04_landscape.svg",
+  "png": "ch04_landscape.png",
+  "script": "ch04_figs.py",
+  "wide": true
+ },
+ "ch04_melting": {
+  "file": "ch04_melting.svg",
+  "png": "ch04_melting.png",
+  "script": "ch04_figs.py",
+  "wide": false
+ },
+ "ch04_recall": {
+  "file": "ch04_recall.svg",
+  "png": "ch04_recall.png",
+  "script": "ch04_figs.py",
+  "wide": true
+ },
+ "ch05_capacity": {
+  "file": "ch05_capacity.svg",
+  "png": "ch05_capacity.png",
+  "script": "ch05_figs.py",
+  "wide": false
+ },
+ "ch05_cover": {
+  "file": "ch05_cover.svg",
+  "png": "ch05_cover.png",
+  "script": "ch05_figs.py",
+  "wide": false
+ },
+ "ch05_crosstalk": {
+  "file": "ch05_crosstalk.svg",
+  "png": "ch05_crosstalk.png",
+  "script": "ch05_figs.py",
+  "wide": true
+ },
+ "ch05_spurious": {
+  "file": "ch05_spurious.svg",
+  "png": "ch05_spurious.png",
+  "script": "ch05_figs.py",
+  "wide": true
+ },
+ "ch06_data": {
+  "file": "ch06_data.svg",
+  "png": "ch06_data.png",
+  "script": "ch06_figs.py",
+  "wide": true
+ },
+ "ch06_fit": {
+  "file": "ch06_fit.svg",
+  "png": "ch06_fit.png",
+  "script": "ch06_figs.py",
+  "wide": true
+ },
+ "ch06_params": {
+  "file": "ch06_params.svg",
+  "png": "ch06_params.png",
+  "script": "ch06_figs.py",
+  "wide": true
+ },
+ "ch07_density": {
+  "file": "ch07_density.svg",
+  "png": "ch07_density.png",
+  "script": "ch07_figs.py",
+  "wide": true
+ },
+ "ch07_network": {
+  "file": "ch07_network.svg",
+  "png": "ch07_network.png",
+  "script": "ch07_figs.py",
+  "wide": true
+ },
+ "ch07_transfer": {
+  "file": "ch07_transfer.svg",
+  "png": "ch07_transfer.png",
+  "script": "ch07_figs.py",
+  "wide": false
+ },
+ "ch08_currents": {
+  "file": "ch08_currents.svg",
+  "png": "ch08_currents.png",
+  "script": "ch08_figs.py",
+  "wide": true
+ },
+ "ch08_linear": {
+  "file": "ch08_linear.svg",
+  "png": "ch08_linear.png",
+  "script": "ch08_figs.py",
+  "wide": false
+ },
+ "ch09_dmft": {
+  "file": "ch09_dmft.svg",
+  "png": "ch09_dmft.png",
+  "script": "ch09_figs.py",
+  "wide": true
+ },
+ "ch09_eigs": {
+  "file": "ch09_eigs.svg",
+  "png": "ch09_eigs.png",
+  "script": "ch09_figs.py",
+  "wide": true
+ },
+ "ch09_lyap": {
+  "file": "ch09_lyap.svg",
+  "png": "ch09_lyap.png",
+  "script": "ch09_figs.py",
+  "wide": true
+ },
+ "ch09_traces": {
+  "file": "ch09_traces.svg",
+  "png": "ch09_traces.png",
+  "script": "ch09_figs.py",
+  "wide": true
+ },
+ "ch10_circle": {
+  "file": "ch10_circle.svg",
+  "png": "ch10_circle.png",
+  "script": "ch10_figs.py",
+  "wide": true
+ },
+ "ch10_mpr": {
+  "file": "ch10_mpr.svg",
+  "png": "ch10_mpr.png",
+  "script": "ch10_figs.py",
+  "wide": true
+ },
+ "ch10_order": {
+  "file": "ch10_order.svg",
+  "png": "ch10_order.png",
+  "script": "ch10_figs.py",
+  "wide": true
+ },
+ "ch11_cov": {
+  "file": "ch11_cov.svg",
+  "png": "ch11_cov.png",
+  "script": "ch11_figs.py",
+  "wide": true
+ },
+ "ch11_currents": {
+  "file": "ch11_currents.svg",
+  "png": "ch11_currents.png",
+  "script": "add06_currents.py",
+  "wide": true
+ },
+ "ch11_fdt": {
+  "file": "ch11_fdt.svg",
+  "png": "ch11_fdt.png",
+  "script": "ch11_figs.py",
+  "wide": true
+ },
+ "ch11_scaling": {
+  "file": "ch11_scaling.svg",
+  "png": "ch11_scaling.png",
+  "script": "ch11_figs.py",
+  "wide": false
+ },
+ "ch12_diagrams": {
+  "file": "ch12_diagrams.svg",
+  "png": "ch12_diagrams.png",
+  "script": "ch12_figs.py",
+  "wide": true
+ },
+ "ch12_escape": {
+  "file": "ch12_escape.svg",
+  "png": "ch12_escape.png",
+  "script": "ch12_figs.py",
+  "wide": true
+ },
+ "ch12_exittime": {
+  "file": "ch12_exittime.svg",
+  "png": "ch12_exittime.png",
+  "script": "add07_exittime.py",
+  "wide": true
+ },
+ "ch12_loop": {
+  "file": "ch12_loop.svg",
+  "png": "ch12_loop.png",
+  "script": "ch12_figs.py",
+  "wide": false
+ },
+ "ch12_propagator": {
+  "file": "ch12_propagator.svg",
+  "png": "ch12_propagator.png",
+  "script": "ch12_figs.py",
+  "wide": true
+ },
+ "ch13_branching": {
+  "file": "ch13_branching.svg",
+  "png": "ch13_branching.png",
+  "script": "ch13_figs.py",
+  "wide": true
+ },
+ "ch13_network": {
+  "file": "ch13_network.svg",
+  "png": "ch13_network.png",
+  "script": "ch13_figs.py",
+  "wide": true
+ },
+ "ch13_percolation": {
+  "file": "ch13_percolation.svg",
+  "png": "ch13_percolation.png",
+  "script": "ch13_figs.py",
+  "wide": true
+ },
+ "ch13_subsampling": {
+  "file": "ch13_subsampling.svg",
+  "png": "ch13_subsampling.png",
+  "script": "ch13_figs.py",
+  "wide": false
+ },
+ "ch14_map": {
+  "file": "ch14_map.svg",
+  "png": "ch14_map.png",
+  "script": "ch14_figs.py",
+  "wide": true
+ },
+ "cover": {
+  "file": "ch02_snapshots.png"
+ }
+}

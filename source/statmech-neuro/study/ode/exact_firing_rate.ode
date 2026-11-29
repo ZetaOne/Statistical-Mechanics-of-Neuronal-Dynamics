@@ -1,0 +1,8 @@
+# Montbrio-Pazo-Roxin exact firing-rate equations for QIF neurons (Chapter 10); input step between ton and toff
+# fixed-step RK4: CVODE can step over the input window when started exactly at a fixed point
+r'=d/pi+2*r*v
+v'=v^2+eta0+jj*r+amp*heav(t-ton)*heav(toff-t)-(pi*r)^2
+par d=1,eta0=-5,jj=15,amp=3,ton=10,toff=20
+init r=0.0811,v=-1.96
+@ meth=rk4,dt=0.002,total=40,maxstor=100000
+done
