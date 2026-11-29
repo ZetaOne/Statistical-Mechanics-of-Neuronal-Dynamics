@@ -111,6 +111,8 @@ def other_themes():
 {_OTHER} .animtag {{ color: var(--fg) }}
 {_OTHER} .kicker, {_OTHER} .pkick, {_OTHER} main a:not([class]), {_OTHER} main p a:not([class]) {{ color: var(--book-strong) }}
 {_OTHER} main p.decklink a:not([class]) {{ color: #fff }}
+{_OTHER} .ckick, {_OTHER} a.kt, {_OTHER} a.kopen, {_OTHER} main a:not([class]) code {{ color: var(--book-strong) }}
+{_OTHER} span.row a:not([class]) {{ color: var(--cb-headfg) }}
 {_OTHER} .box-label {{ opacity: 1 }}
 {_OTHER} .btn:not(.ghost) {{ background: color-mix(in srgb, var(--accent) 72%, #000); border-color: color-mix(in srgb, var(--accent) 72%, #000); color: #fff }}
 .dpanel .seg button[aria-checked='true'] small, .dpanel .seg small {{ color: inherit; opacity: .85 }}
