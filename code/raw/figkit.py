@@ -14,6 +14,11 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 
+import figtheme
+
+if not hasattr(np, "trapz"):                 # NumPy 2 renamed trapz; the scripts were written for 1.x
+    np.trapz = np.trapezoid
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOK = ROOT / "rendered-anims" / "statmech-neuro" / "book"
@@ -84,25 +89,46 @@ def save(fig, name, wide=False, tight=True, labels=True):
     """Vector SVG for the book (crisp on screen and in the PDF) plus a 220-dpi PNG."""
     if labels:
         panel_labels(fig)
-    kw = dict(bbox_inches="tight", pad_inches=0.04) if tight else {}
-    fig.savefig(FIGS / f"{name}.svg", facecolor="white", **kw)
-    fig.savefig(FIGS / f"{name}.png", facecolor="white", **kw)
+    kw = dict(bbox_inches="tight", pad_inches=0.04, transparent=True) if tight else dict(transparent=True)
+    fig.canvas.draw()                      # ticks exist before they are thickened
+    figtheme.thicken(fig)
+    figtheme.enlarge_text(fig)
+    fig.savefig(FIGS / f"{name}.svg", **kw)            # light themes (and the PDF)
+    fig.savefig(FIGS / f"{name}.png", **kw)
+    figtheme.darken(fig)
+    (FIGS / "dark").mkdir(exist_ok=True)
+    fig.savefig(FIGS / "dark" / f"{name}.svg", **kw)   # dark themes
+    fig.savefig(FIGS / "dark" / f"{name}.png", **kw)
     plt.close(fig)
     _register(name, {"file": f"{name}.svg", "png": f"{name}.png", "wide": wide})
     print("fig", name)
 
 
+PAGE_LIGHT, PAGE_DARK = "#f1eeea", "#17151c"   # the reader's Light / Dark page colours (book_theme.py)
+
+
 def save_gif(fig, update, frames, name, fps=20, still_frame=-1, wide=False, dpi=90, still_draw=None):
-    """Animate with update(i) over range(frames); also save a still PNG for print."""
-    anim = FuncAnimation(fig, update, frames=frames, blit=False)
+    """Animate with update(i) over range(frames), twice: on the Light page colour (figs/) and, with the
+    dark colours, on the Dark page colour (figs/dark/); GIFs cannot be smoothly transparent, so they
+    are solid in the page's colour. Also a transparent still PNG for print (light) and its dark twin."""
+    fig.canvas.draw()
+    figtheme.thicken(fig)
+    figtheme.enlarge_text(fig)
+    (FIGS / "dark").mkdir(exist_ok=True)
     g = FIGS / f"{name}.gif"
-    anim.save(g, writer=PillowWriter(fps=fps), dpi=dpi, savefig_kwargs={"facecolor": "white"})
     k = frames + still_frame if still_frame < 0 else still_frame
-    update(k)
-    if still_draw is not None:          # custom still for print (e.g. several snapshots at once)
-        still_draw()
     s = FIGS / f"{name}_still.png"
-    fig.savefig(s, facecolor="white", dpi=220, bbox_inches="tight", pad_inches=0.05)
+    for tone, page, folder in (("light", PAGE_LIGHT, FIGS), ("dark", PAGE_DARK, FIGS / "dark")):
+        if tone == "dark":
+            figtheme.darken(fig)
+        for ax in fig.axes:
+            ax.set_facecolor(page)
+        anim = FuncAnimation(fig, update, frames=frames, blit=False)
+        anim.save(folder / g.name, writer=PillowWriter(fps=fps), dpi=dpi, savefig_kwargs={"facecolor": page})
+        update(k)
+        if still_draw is not None:          # custom still for print (e.g. several snapshots at once)
+            still_draw()
+        fig.savefig(folder / s.name, transparent=True, dpi=220, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     _register(name, {"file": s.name, "gif": g.name, "still": s.name, "wide": wide})
     print("gif", name)

@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>figkit.py</h1><p></p>
 <div class="row">
 <a class="btn ghost" href="raw/figkit.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>figkit.py &middot; 133 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/figkit.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>figkit.py &middot; 159 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/figkit.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -743,7 +743,33 @@ footer a { color: var(--fg) }
 130
 131
 132
-133</pre><pre><code class="language-python">&quot;&quot;&quot;Figure helpers for the Statistical Mechanics of Neuronal Dynamics book: one light, print-friendly style;
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159</pre><pre><code class="language-python">&quot;&quot;&quot;Figure helpers for the Statistical Mechanics of Neuronal Dynamics book: one light, print-friendly style;
 PNG figures and GIF animations registered in figs/manifest.json together
 with the script that made them (the book links each figure to its code).&quot;&quot;&quot;
 from __future__ import annotations
@@ -758,6 +784,11 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
+
+import figtheme
+
+if not hasattr(np, &quot;trapz&quot;):                 # NumPy 2 renamed trapz; the scripts were written for 1.x
+    np.trapz = np.trapezoid
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -829,25 +860,46 @@ def save(fig, name, wide=False, tight=True, labels=True):
     &quot;&quot;&quot;Vector SVG for the book (crisp on screen and in the PDF) plus a 220-dpi PNG.&quot;&quot;&quot;
     if labels:
         panel_labels(fig)
-    kw = dict(bbox_inches=&quot;tight&quot;, pad_inches=0.04) if tight else {}
-    fig.savefig(FIGS / f&quot;{name}.svg&quot;, facecolor=&quot;white&quot;, **kw)
-    fig.savefig(FIGS / f&quot;{name}.png&quot;, facecolor=&quot;white&quot;, **kw)
+    kw = dict(bbox_inches=&quot;tight&quot;, pad_inches=0.04, transparent=True) if tight else dict(transparent=True)
+    fig.canvas.draw()                      # ticks exist before they are thickened
+    figtheme.thicken(fig)
+    figtheme.enlarge_text(fig)
+    fig.savefig(FIGS / f&quot;{name}.svg&quot;, **kw)            # light themes (and the PDF)
+    fig.savefig(FIGS / f&quot;{name}.png&quot;, **kw)
+    figtheme.darken(fig)
+    (FIGS / &quot;dark&quot;).mkdir(exist_ok=True)
+    fig.savefig(FIGS / &quot;dark&quot; / f&quot;{name}.svg&quot;, **kw)   # dark themes
+    fig.savefig(FIGS / &quot;dark&quot; / f&quot;{name}.png&quot;, **kw)
     plt.close(fig)
     _register(name, {&quot;file&quot;: f&quot;{name}.svg&quot;, &quot;png&quot;: f&quot;{name}.png&quot;, &quot;wide&quot;: wide})
     print(&quot;fig&quot;, name)
 
 
+PAGE_LIGHT, PAGE_DARK = &quot;#f1eeea&quot;, &quot;#17151c&quot;   # the reader&#x27;s Light / Dark page colours (book_theme.py)
+
+
 def save_gif(fig, update, frames, name, fps=20, still_frame=-1, wide=False, dpi=90, still_draw=None):
-    &quot;&quot;&quot;Animate with update(i) over range(frames); also save a still PNG for print.&quot;&quot;&quot;
-    anim = FuncAnimation(fig, update, frames=frames, blit=False)
+    &quot;&quot;&quot;Animate with update(i) over range(frames), twice: on the Light page colour (figs/) and, with the
+    dark colours, on the Dark page colour (figs/dark/); GIFs cannot be smoothly transparent, so they
+    are solid in the page&#x27;s colour. Also a transparent still PNG for print (light) and its dark twin.&quot;&quot;&quot;
+    fig.canvas.draw()
+    figtheme.thicken(fig)
+    figtheme.enlarge_text(fig)
+    (FIGS / &quot;dark&quot;).mkdir(exist_ok=True)
     g = FIGS / f&quot;{name}.gif&quot;
-    anim.save(g, writer=PillowWriter(fps=fps), dpi=dpi, savefig_kwargs={&quot;facecolor&quot;: &quot;white&quot;})
     k = frames + still_frame if still_frame &lt; 0 else still_frame
-    update(k)
-    if still_draw is not None:          # custom still for print (e.g. several snapshots at once)
-        still_draw()
     s = FIGS / f&quot;{name}_still.png&quot;
-    fig.savefig(s, facecolor=&quot;white&quot;, dpi=220, bbox_inches=&quot;tight&quot;, pad_inches=0.05)
+    for tone, page, folder in ((&quot;light&quot;, PAGE_LIGHT, FIGS), (&quot;dark&quot;, PAGE_DARK, FIGS / &quot;dark&quot;)):
+        if tone == &quot;dark&quot;:
+            figtheme.darken(fig)
+        for ax in fig.axes:
+            ax.set_facecolor(page)
+        anim = FuncAnimation(fig, update, frames=frames, blit=False)
+        anim.save(folder / g.name, writer=PillowWriter(fps=fps), dpi=dpi, savefig_kwargs={&quot;facecolor&quot;: page})
+        update(k)
+        if still_draw is not None:          # custom still for print (e.g. several snapshots at once)
+            still_draw()
+        fig.savefig(folder / s.name, transparent=True, dpi=220, bbox_inches=&quot;tight&quot;, pad_inches=0.05)
     plt.close(fig)
     _register(name, {&quot;file&quot;: s.name, &quot;gif&quot;: g.name, &quot;still&quot;: s.name, &quot;wide&quot;: wide})
     print(&quot;gif&quot;, name)

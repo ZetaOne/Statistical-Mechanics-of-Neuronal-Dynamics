@@ -50,6 +50,8 @@ def editor_href(s):
     name = Path(s[3]).name
     if Path(name).suffix not in (".ode", ".py", ".ipynb"):
         return None
+    if s[5] == "fem":                                  # FEniCSx scripts do not run in the pyauto-xpp editor
+        return None
     return f"{EDITOR}?open={SITE}study/files/{name}"
 KATEX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/"
 esc = html.escape
@@ -60,6 +62,7 @@ esc = html.escape
 GROUPS = [
     ("xpp", "XPP files", "Open these in XPPAUT (or load them with pyauto-xpp). Each one is a model from the book, ready to run."),
     ("nb", "Notebooks", "Five executed notebooks, picture first, each with a 'Try' exercise."),
+    ("fem", "FEniCSx study kits", "Finite-element notebooks (Python scripts with cells) for the additions: they need FEniCSx, not pyauto-xpp, e.g. a conda environment with fenics-dolfinx 0.9, gmsh and matplotlib. Each checks its result against theory."),
 ]
 O = "ode/"
 STUDY = [
@@ -85,6 +88,10 @@ STUDY = [
      "Quiet, slowly chaotic and saturated activity for <i>g</i> = 0.8, 1.5 and 3.", {"also": ["04_chaos_random_networks.py"]}),
     ("nb5", "Notebook 5: avalanches", "notebook", "05_avalanches.ipynb", ["ch13"], "nb",
      "Branching processes below and at criticality: the <i>s</i><sup>&minus;3/2</sup> law.", {"also": ["05_avalanches.py"]}),
+    ("kit2", "K2. What an electrode records: a dipole in a four-shell head", "code", str(HERE.parents[1] / "simmcp" / "additions" / "kit2_head_dipole.py"), ['ch13'], "fem",
+     "The potential of a current dipole in brain, CSF, skull and scalp, checked against the series solution.", {}),
+    ("kit4", "K4. Escape over a saddle: the mean exit time", "code", str(HERE.parents[1] / "simmcp" / "additions" / "kit4_mean_exit_time.py"), ['ch12'], "fem",
+     "The backward-Kolmogorov equation for the mean exit time, against Kramers' law and Langevin runs.", {}),
 ]
 LANG = {".py": ("python", "Python"), ".sh": ("bash", "Shell"), ".ode": ("ode", "XPP .ode"),
         ".xps": ("ode", "XPP script"), ".md": ("none", "Markdown"), ".ipynb": ("none", "Notebook")}

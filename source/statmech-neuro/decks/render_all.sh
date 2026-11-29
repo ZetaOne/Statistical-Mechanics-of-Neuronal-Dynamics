@@ -22,6 +22,7 @@ for id in "${ids[@]}"; do
     export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
   done
   [ $ok = 1 ] || { echo "GIVING UP on $id"; continue; }
+  rm -rf "rendered-anims/$name/${name}_deck_assets"   # convert keeps stale files otherwise
   .venv/bin/python -m sciviz deck "$name" --offline || { echo "deck failed for $id"; continue; }
   dst="rendered-anims/statmech-neuro/book/decks/$id"
   rm -rf "$dst"; mkdir -p "$dst"

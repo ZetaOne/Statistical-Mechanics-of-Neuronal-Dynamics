@@ -24,12 +24,12 @@
   .nldn, .nldn * { box-sizing: border-box }
   .nldn { --n-bg: var(--paper, var(--bg, #fbf9f3)); --n-fg: var(--ink, var(--fg, #1d1d1b)); --n-acc: var(--accent, #2f5d8a);
     font: 16px/1.55 Georgia, 'Iowan Old Style', serif; color: var(--n-fg) }
-  .nldn a { color: var(--n-acc) }
+  .nldn a { color: color-mix(in srgb, var(--n-acc) 55%, var(--n-fg)) }
   .nldn-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(10,10,8,.45); display: grid; place-items: center;
     padding: 16px; animation: nldn-in .35s ease }
   .nldn-card { max-width: 560px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; background: var(--n-bg); color: var(--n-fg);
     border-radius: 12px; padding: 26px 26px 20px; box-shadow: 0 30px 80px rgba(0,0,0,.4); border-top: 4px solid var(--n-acc) }
-  .nldn-card h2 { font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px; color: var(--n-acc) }
+  .nldn-card h2 { font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px; color: color-mix(in srgb, var(--n-acc) 55%, var(--n-fg)) }
   .nldn-card p { margin: 0 0 .8em }
   .nldn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px }
   .nldn label { font: 14px/1.3 system-ui, sans-serif; display: inline-flex; gap: 8px; align-items: center; cursor: pointer }

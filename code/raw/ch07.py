@@ -22,6 +22,8 @@ class Deck07(GeoDeck):
                          "20 000 independent neurons (histograms) and the exact solution (curves).")
         self.show_figure("ch07_transfer", "Siegert's transfer function",
                          "Noise lets the neuron fire below threshold and smooths the input–output curve.")
+        self.show_figure("ch07_coloured", "Filtered noise: the density moves into a plane",
+                         "Threshold absorbs only where $\\dot V > 0$; the rate drops like a threshold shift $\\propto\\sqrt{\\tau_s}$.")
         self.selfconsistent()
         self.show_figure("ch07_network", "Asynchronous or oscillating",
                          "2000 inhibitory neurons. Weak coupling: asynchronous (rate 0.300 vs mean field 0.312). Strong coupling with delay: fast oscillation.")

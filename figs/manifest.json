@@ -17,6 +17,12 @@
   "script": "ch00_figs.py",
   "wide": true
  },
+ "ch00_landau3d": {
+  "file": "ch00_landau3d.svg",
+  "png": "ch00_landau3d.png",
+  "script": "add08_landscapes.py",
+  "wide": false
+ },
  "ch01_ensemble": {
   "file": "ch01_ensemble.svg",
   "png": "ch01_ensemble.png",
@@ -94,6 +100,12 @@
   "file": "ch04_landscape.svg",
   "png": "ch04_landscape.png",
   "script": "ch04_figs.py",
+  "wide": true
+ },
+ "ch04_landscape3d": {
+  "file": "ch04_landscape3d.svg",
+  "png": "ch04_landscape3d.png",
+  "script": "add08_landscapes.py",
   "wide": true
  },
  "ch04_melting": {

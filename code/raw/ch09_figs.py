@@ -41,7 +41,8 @@ def xpp_traces():
     store = {}
     for ax, g in zip(axs, [0.8, 1.5, 3.0]):
         J = coupling(N, g, 2)
-        tab = K.DATA / f"ch09_J_g{g}.tab"
+        import tempfile                                      # XPPAUT reads table paths up to the first space
+        tab = Path(tempfile.mkdtemp()) / f"ch09_J_g{g}.tab"
         with open(tab, "w") as fh:
             fh.write(f"{N * N}\n0\n{N * N - 1}\n" + "\n".join(f"{v:.8g}" for v in J.ravel()) + "\n")
         rng = np.random.default_rng(3)
