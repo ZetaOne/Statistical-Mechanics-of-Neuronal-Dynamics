@@ -146,10 +146,11 @@ def binder_all():
             print(f"[d={d}] crossing L = {Ls[a]} / {Ls[b]}: T = {c:.4f} +- {err:.4f}")
         res[d] = dict(Ls=np.array(Ls), Ts=Ts, U=Us, Uerr=Ubs.std(-1) / np.sqrt(Ubs.shape[-1] - 1),
                       cross=np.array(crosses))
-    f = SCRATCH / "ising_binder.npz"
-    old = dict(np.load(f)) if f.exists() else {}          # merge with dimensions run earlier
-    old.update({f"d{d}_{k}": v for d, r in res.items() for k, v in r.items()})
-    np.savez_compressed(f, **old)
+        f = SCRATCH / "ising_binder.npz"                 # save after each dimension, merging with earlier runs
+        old = dict(np.load(f)) if f.exists() else {}
+        old.update({f"d{d}_{k}": v for k, v in res[d].items()})
+        np.savez_compressed(f, **old)
+
     print(f"[check] Onsager 2-D T_c = {TC2:.4f}; literature 3-D {LIT[3]}, 4-D {LIT[4]}")
 
 

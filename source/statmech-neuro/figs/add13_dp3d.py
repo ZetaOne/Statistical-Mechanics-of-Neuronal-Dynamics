@@ -142,15 +142,15 @@ def run_set(ps, tmax, ntrials, tag, L=1024):
 
 def scan():
     """coarse then fine scan; saves the raw curves"""
-    coarse = run_set([0.280, 0.284, 0.288, 0.292], 400, 200_000, "coarse")
-    fine = run_set([0.2864, 0.2868, 0.2872, 0.2876, 0.2880], 2000, 1_000_000, "fine")
-    t = np.arange(1, 2001)
+    coarse = run_set([0.280, 0.284, 0.288, 0.292], 400, 100_000, "coarse")
+    fine = run_set([0.2864, 0.2868, 0.2872, 0.2876, 0.2880], 1000, 400_000, "fine")
+    t = np.arange(1, 1001)
     out = {"t": t}
     for p, (P, N, R2, n) in fine.items():
         out[f"P_{p:.4f}"] = P; out[f"N_{p:.4f}"] = N; out[f"R2_{p:.4f}"] = R2
         d = local_slope(t, P); th = -local_slope(t, N)
-        print(f"  p = {p:.4f}: delta_eff at t = 125, 500, 2000: {d[124]:.3f}, {d[499]:.3f}, {d[1999]:.3f};"
-              f" theta_eff: {th[124]:.3f}, {th[499]:.3f}, {th[1999]:.3f}")
+        print(f"  p = {p:.4f}: delta_eff at t = 125, 250, 500, 1000: {d[124]:.3f}, {d[249]:.3f}, {d[499]:.3f}, {d[999]:.3f};"
+              f" theta_eff: {th[124]:.3f}, {th[249]:.3f}, {th[499]:.3f}, {th[999]:.3f}", flush=True)
     for p, (P, N, R2, n) in coarse.items():
         out[f"cP_{p:.4f}"] = P; out[f"cN_{p:.4f}"] = N
     np.savez_compressed(SCRATCH / "dp_scan.npz", **out)
@@ -158,7 +158,7 @@ def scan():
 
 def exponents(pc):
     """long run at our estimate of p_c; fits over 50 <= t <= tmax"""
-    tmax, ntr = 4000, 2_000_000
+    tmax, ntr = 2000, 1_000_000
     r = run_set([pc], tmax, ntr, "pc")[pc]
     P, N, R2, n = r
     t = np.arange(1, tmax + 1)
@@ -166,7 +166,7 @@ def exponents(pc):
     fit = lambda y: np.polyfit(np.log(t[sel]), np.log(y[sel]), 1)[0]
     d, th, z2 = -fit(P), fit(N), fit(R2)
     # errors: spread of the fit over the two halves of the fitting window (log-spaced)
-    halves = [(t >= 50) & (t < 450), (t >= 450)]
+    halves = [(t >= 50) & (t < 320), (t >= 320)]
     def fit_on(y, s):
         return np.polyfit(np.log(t[s]), np.log(y[s]), 1)[0]
     dd = [-fit_on(P, s) for s in halves]; tt = [fit_on(N, s) for s in halves]; zz = [fit_on(R2, s) for s in halves]

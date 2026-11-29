@@ -19,7 +19,6 @@ HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parents[2] / "simmcp" / "additions"))
 import numpy as np
-_trapz = getattr(np, "trapezoid", None) or np.trapz   # NumPy 2 renamed trapz
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import ufl
@@ -97,7 +96,7 @@ def fem_ray_fluxes(fp):
     for e, n in (((1, 0), (0, -1)), ((0, -1), (-1, 0)), ((-1, 0), (0, 1)), ((0, 1), (1, 0))):
         x, y = 0.5 + e[0] * r, 0.5 + e[1] * r
         J1, J2, _ = fem_current(fp, x, y)
-        out.append(_trapz(J1 * n[0] + J2 * n[1], r))
+        out.append(np.trapz(J1 * n[0] + J2 * n[1], r))
     return np.array(out)
 
 
@@ -189,7 +188,7 @@ def main():
     ax.streamplot(gx, gx, J1, J2, color=K.ACC2, density=0.9, linewidth=0.6 + 2.6 * sp / np.nanmax(sp), arrowsize=1.1)
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal")
     ax.set_xlabel("$x_1$ (fraction active)"); ax.set_ylabel("$x_2$")
-    ax.set_title("nonlinear (FEM), $N = 10$, $\\phi' g = 2$: the whirlpool bends")
+    ax.set_title("nonlinear (FEM), $N = 10$, $\\phi' g = 2$: the whirlpool survives")
     out["fem_grid"] = gx; out["fem_p"] = Pp.astype(np.float32); out["fem_J1"] = J1.astype(np.float32); out["fem_J2"] = J2.astype(np.float32)
     K.savedata("ch11_currents", **out)
     fig.tight_layout()
