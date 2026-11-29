@@ -44,12 +44,49 @@ def enlarge_text(fig, t=T, column_px=730, tick_px=12.5, text_px=13.5, cap=2.4):
     tick_labels = {id(lb) for ax in fig.axes for a in (ax.xaxis, ax.yaxis)
                    for tk in a.get_major_ticks() + a.get_minor_ticks() for lb in (tk.label1, tk.label2)}
     originals = dict(tick0)
+    inside = _inside_texts(fig, tick_labels)
     for o in fig.findobj(Text):
         if id(o) not in tick_labels and o.get_text():
             originals[id(o)] = o.get_fontsize()
-            o.set_fontsize(size(o.get_fontsize(), text_px))
+            if id(o) in inside:          # legends and notes drawn over the data: grow only a little, or they cover it
+                o.set_fontsize(min(o.get_fontsize() * INSIDE_CAP, max(o.get_fontsize(), text_px / pt_px)))
+            else:
+                o.set_fontsize(size(o.get_fontsize(), text_px))
     fit_titles(fig, originals)
     declutter(fig, originals)
+    same_ticks(fig)
+
+
+INSIDE_CAP = 1.3      # most a legend or a note inside a plot may grow
+
+
+def _inside_texts(fig, tick_labels):
+    """Texts (legend entries, annotations) whose centre lies inside a plotting area, not titles or axis labels."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    own = {id(t) for ax in fig.axes for t in (ax.title, ax._left_title, ax._right_title, ax.xaxis.label, ax.yaxis.label)}
+    boxes = [ax.bbox for ax in fig.axes if ax.axison]
+    out = set()
+    for t in fig.findobj(Text):
+        if id(t) in tick_labels or id(t) in own or not t.get_text().strip() or not t.get_visible():
+            continue
+        try:
+            b = t.get_window_extent(r)
+        except Exception:
+            continue
+        cx, cy = (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2
+        if any(bb.x0 < cx < bb.x1 and bb.y0 < cy < bb.y1 for bb in boxes):
+            out.add(id(t))
+    return out
+
+
+def same_ticks(fig):
+    """One tick-label size for the whole figure (the smallest any panel needed), so panels match."""
+    sizes = [tk[0].label1.get_fontsize() for ax in fig.axes if ax.axison
+             for tk in (ax.xaxis.get_major_ticks(), ax.yaxis.get_major_ticks()) if tk and tk[0].label1.get_visible()]
+    if len(sizes) > 1 and max(sizes) > min(sizes) * 1.02:
+        for ax in fig.axes:
+            ax.tick_params(axis="both", which="both", labelsize=min(sizes))
 
 
 OVERLAPS = {}          # figure title or id -> overlaps left after decluttering (figkit writes them to figs/overlaps.json)
