@@ -28,6 +28,12 @@ def enlarge_text(fig, t=T, column_px=730, tick_px=12.5, text_px=13.5, cap=2.4):
     """Text large enough to read where the book shows the figure (about column_px wide): at least T times
     larger, and at least tick_px / text_px on screen, but never more than cap times the original."""
     pt_px = column_px / (fig.get_figwidth() * 72)            # screen px per point when shown at column width
+    tick0 = {}
+    for ax in fig.axes:
+        for a, name in ((ax.xaxis, "x"), (ax.yaxis, "y")):
+            tk = a.get_major_ticks()
+            if tk:
+                tick0[("tick", id(ax), name)] = tk[0].label1.get_fontsize()
     def size(old, px):
         return min(old * cap, max(old * t, px / pt_px))
     for ax in fig.axes:
@@ -37,12 +43,137 @@ def enlarge_text(fig, t=T, column_px=730, tick_px=12.5, text_px=13.5, cap=2.4):
                     ax.tick_params(axis=name, which=which, labelsize=size(ticks[0].label1.get_fontsize(), tick_px))
     tick_labels = {id(lb) for ax in fig.axes for a in (ax.xaxis, ax.yaxis)
                    for tk in a.get_major_ticks() + a.get_minor_ticks() for lb in (tk.label1, tk.label2)}
-    originals = {}
+    originals = dict(tick0)
     for o in fig.findobj(Text):
         if id(o) not in tick_labels and o.get_text():
             originals[id(o)] = o.get_fontsize()
             o.set_fontsize(size(o.get_fontsize(), text_px))
     fit_titles(fig, originals)
+    declutter(fig, originals)
+
+
+OVERLAPS = {}          # figure title or id -> overlaps left after decluttering (figkit writes them to figs/overlaps.json)
+
+
+def _boxes(fig, r):
+    """Text boxes (tick labels, labels, titles, annotations, legend boxes) in display pixels."""
+    from matplotlib.legend import Legend
+    legends = [o for o in fig.findobj(Legend) if o.get_visible()]
+    inside = {id(t) for lg in legends for t in lg.findobj(Text)}
+    out = []
+    for t in fig.findobj(Text):
+        if id(t) in inside or not t.get_visible() or not t.get_text().strip():
+            continue
+        try:
+            b = t.get_window_extent(r)
+        except Exception:
+            continue
+        if b.width * b.height > 4:
+            out.append(("text", t, b))
+    for lg in legends:
+        out.append(("legend", lg, lg.get_window_extent(r)))
+    return out
+
+
+def _collisions(fig):
+    """Pairs of colliding boxes: returns (count, set of the artists involved)."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    bx = _boxes(fig, r)
+    n, hit = 0, []
+    for i in range(len(bx)):
+        for j in range(i + 1, len(bx)):
+            a, b = bx[i][2], bx[j][2]
+            w = min(a.x1, b.x1) - max(a.x0, b.x0); h = min(a.y1, b.y1) - max(a.y0, b.y0)
+            if w > 1 and h > 1 and w * h > max(20, 0.04 * min(a.width * a.height, b.width * b.height)):
+                n += 1; hit += [bx[i][1], bx[j][1]]
+    return n, hit
+
+
+def _overlaps(fig):
+    return _collisions(fig)[0]
+
+
+def declutter(fig, originals, steps=10):
+    """If enlarged texts collide, shrink them back step by step (never below their original size).
+    First, panel labels (a), (b)... that sit on a long panel title are lifted above it."""
+    import re
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    for ax in fig.axes:
+        tb = ax.title.get_window_extent(r) if ax.title.get_text() else None
+        for t in ax.texts:
+            if tb is None or not re.fullmatch(r"\([a-z]\)", t.get_text().strip()):
+                continue
+            lb = t.get_window_extent(r)
+            if min(lb.x1, tb.x1) - max(lb.x0, tb.x0) > 1 and min(lb.y1, tb.y1) - max(lb.y0, tb.y0) > 1:
+                top = ax.transAxes.inverted().transform((0, tb.y1))[1]
+                t.set_y(top + 0.01); t.set_va("bottom")
+    n, hit = _collisions(fig)
+    tick_owner = {}
+    for ax in fig.axes:
+        for a, name in ((ax.xaxis, "x"), (ax.yaxis, "y")):
+            for tk in a.get_major_ticks() + a.get_minor_ticks():
+                for lb in (tk.label1, tk.label2):
+                    tick_owner[id(lb)] = (ax, name)
+    for _ in range(steps):
+        if n == 0:
+            break
+        shrunk = False
+        done_axes = set()
+        for t in {id(x): x for x in hit}.values():        # shrink only the texts that collide
+            own = tick_owner.get(id(t))
+            if own:
+                ax, name = own
+                if (id(ax), name) in done_axes:
+                    continue
+                done_axes.add((id(ax), name))
+                lo = originals.get(("tick", id(ax), name))
+                tk = (ax.xaxis if name == "x" else ax.yaxis).get_major_ticks()
+                if tk and lo and tk[0].label1.get_fontsize() > lo * 1.001:
+                    ax.tick_params(axis=name, which="both", labelsize=max(lo, tk[0].label1.get_fontsize() * 0.9)); shrunk = True
+                else:                                       # at its original size and still crowded: drop minor labels
+                    axis = ax.xaxis if name == "x" else ax.yaxis
+                    if any(m.label1.get_visible() and m.label1.get_text() for m in axis.get_minor_ticks()):
+                        from matplotlib.ticker import NullFormatter
+                        axis.set_minor_formatter(NullFormatter()); shrunk = True
+            elif isinstance(t, Text):
+                lo = originals.get(id(t))
+                if lo is not None and t.get_fontsize() > lo * 1.001:
+                    t.set_fontsize(max(lo, t.get_fontsize() * 0.9)); shrunk = True
+        if not shrunk:
+            break
+        n, hit = _collisions(fig)
+    if n:                                    # still colliding: let matplotlib re-space the panels, keep it only if it helps
+        import warnings
+        pos = [ax.get_position() for ax in fig.axes]
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                fig.tight_layout()
+            n2 = _overlaps(fig)
+        except Exception:
+            n2 = n + 1
+        if n2 < n:
+            n = n2
+        else:
+            for ax, p0 in zip(fig.axes, pos):
+                ax.set_position(p0)
+    for _ in range(2):                       # last resort: a larger canvas (same text sizes) gives crowded panels room
+        if not n:
+            break
+        w, h = fig.get_size_inches()
+        pos = [ax.get_position() for ax in fig.axes]
+        fig.set_size_inches(w * 1.15, h * 1.15)
+        n2 = _overlaps(fig)
+        if n2 < n:
+            n = n2
+        else:
+            fig.set_size_inches(w, h)
+            for ax, p0 in zip(fig.axes, pos):
+                ax.set_position(p0)
+            break
+    fig._overlaps_left = n
 
 
 def fit_titles(fig, originals):

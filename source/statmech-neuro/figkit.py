@@ -85,6 +85,18 @@ def _register(name, entry):
     MANIFEST.write_text(json.dumps(man, indent=1, sort_keys=True))
 
 
+def _note_overlaps(name, fig):
+    """figs/overlaps.json: figures whose texts still collide at their original sizes (to fix by hand)."""
+    f = FIGS / "overlaps.json"
+    d = json.loads(f.read_text()) if f.exists() else {}
+    n = getattr(fig, "_overlaps_left", 0)
+    if n:
+        d[name] = n
+    else:
+        d.pop(name, None)
+    f.write_text(json.dumps(d, indent=1, sort_keys=True))
+
+
 def save(fig, name, wide=False, tight=True, labels=True):
     """Vector SVG for the book (crisp on screen and in the PDF) plus a 220-dpi PNG."""
     if labels:
@@ -95,6 +107,7 @@ def save(fig, name, wide=False, tight=True, labels=True):
     figtheme.enlarge_text(fig)
     fig.savefig(FIGS / f"{name}.svg", **kw)            # light themes (and the PDF)
     fig.savefig(FIGS / f"{name}.png", **kw)
+    _note_overlaps(name, fig)
     figtheme.darken(fig)
     (FIGS / "dark").mkdir(exist_ok=True)
     fig.savefig(FIGS / "dark" / f"{name}.svg", **kw)   # dark themes

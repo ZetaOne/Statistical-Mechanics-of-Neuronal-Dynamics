@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>figkit.py</h1><p></p>
 <div class="row">
 <a class="btn ghost" href="raw/figkit.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>figkit.py &middot; 159 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/figkit.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>figkit.py &middot; 172 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/figkit.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -769,7 +769,20 @@ footer a { color: var(--fg) }
 156
 157
 158
-159</pre><pre><code class="language-python">&quot;&quot;&quot;Figure helpers for the Statistical Mechanics of Neuronal Dynamics book: one light, print-friendly style;
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172</pre><pre><code class="language-python">&quot;&quot;&quot;Figure helpers for the Statistical Mechanics of Neuronal Dynamics book: one light, print-friendly style;
 PNG figures and GIF animations registered in figs/manifest.json together
 with the script that made them (the book links each figure to its code).&quot;&quot;&quot;
 from __future__ import annotations
@@ -856,6 +869,18 @@ def _register(name, entry):
     MANIFEST.write_text(json.dumps(man, indent=1, sort_keys=True))
 
 
+def _note_overlaps(name, fig):
+    &quot;&quot;&quot;figs/overlaps.json: figures whose texts still collide at their original sizes (to fix by hand).&quot;&quot;&quot;
+    f = FIGS / &quot;overlaps.json&quot;
+    d = json.loads(f.read_text()) if f.exists() else {}
+    n = getattr(fig, &quot;_overlaps_left&quot;, 0)
+    if n:
+        d[name] = n
+    else:
+        d.pop(name, None)
+    f.write_text(json.dumps(d, indent=1, sort_keys=True))
+
+
 def save(fig, name, wide=False, tight=True, labels=True):
     &quot;&quot;&quot;Vector SVG for the book (crisp on screen and in the PDF) plus a 220-dpi PNG.&quot;&quot;&quot;
     if labels:
@@ -866,6 +891,7 @@ def save(fig, name, wide=False, tight=True, labels=True):
     figtheme.enlarge_text(fig)
     fig.savefig(FIGS / f&quot;{name}.svg&quot;, **kw)            # light themes (and the PDF)
     fig.savefig(FIGS / f&quot;{name}.png&quot;, **kw)
+    _note_overlaps(name, fig)
     figtheme.darken(fig)
     (FIGS / &quot;dark&quot;).mkdir(exist_ok=True)
     fig.savefig(FIGS / &quot;dark&quot; / f&quot;{name}.svg&quot;, **kw)   # dark themes
