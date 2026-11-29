@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>ch12.py</h1><p></p>
 <div class="row"><a class="btn ghost" href="../statmech-neuro.html#ch12">Read chapter</a>
 <a class="btn ghost" href="raw/ch12.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>ch12.py &middot; 98 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch12.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>ch12.py &middot; 100 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch12.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -708,7 +708,9 @@ footer a { color: var(--fg) }
 95
 96
 97
-98</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 12: Field Theory and the Loop Expansion.&quot;&quot;&quot;
+98
+99
+100</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 12: Field Theory and the Loop Expansion.&quot;&quot;&quot;
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -734,6 +736,8 @@ class Deck12(GeoDeck):
         self.show_figure(&quot;ch12_loop&quot;, &quot;The one-loop shift of the mean&quot;,
                          &quot;$\\dot x = -x + 0.3x^2 + \\sqrt D\\xi$: noise moves the mean to $aD/2k^2$, as the tadpole diagram predicts.&quot;)
         self.escape()
+        self.show_figure(&quot;ch12_exittime&quot;, &quot;Mean exit time from every start: a plateau and a cliff&quot;,
+                         &quot;$\\vec F\\cdot\\nabla T + \\frac D2\\nabla^2 T = -1$; FEM = exact quadrature; Kramers&#x27; slope $2\\Delta V = 0.5$.&quot;)
         self.show_figure(&quot;ch12_escape&quot;, &quot;Escapes follow the most probable path&quot;,
                          &quot;60 escapes over a barrier, aligned in time: they cluster around the time-reversed relaxation path.&quot;)
         self.recap([&quot;Gaussian noise makes every history $x(t)$ have a probability: $e^{-\\frac{1}{2D}\\int(\\dot x - f)^2dt}$&quot;,

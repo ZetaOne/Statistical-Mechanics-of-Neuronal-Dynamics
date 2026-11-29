@@ -148,7 +148,7 @@ def scan():
     out = {"t": t}
     for p, (P, N, R2, n) in fine.items():
         out[f"P_{p:.4f}"] = P; out[f"N_{p:.4f}"] = N; out[f"R2_{p:.4f}"] = R2
-        d = local_slope(t, P); th = -local_slope(t, N)
+        d = -local_slope(t, P); th = local_slope(t, N)        # local_slope is d ln P / d ln t (negative for P)
         print(f"  p = {p:.4f}: delta_eff at t = 125, 250, 500, 1000: {d[124]:.3f}, {d[249]:.3f}, {d[499]:.3f}, {d[999]:.3f};"
               f" theta_eff: {th[124]:.3f}, {th[249]:.3f}, {th[499]:.3f}, {th[999]:.3f}", flush=True)
     for p, (P, N, R2, n) in coarse.items():
@@ -196,13 +196,14 @@ def figure():
     cols = [K.BLUE, K.ACC, K.ACC2, K.ORANGE, K.GREEN]
     ax = axs[0]
     for p, c in zip(fine, cols):
-        d = local_slope(t, sc[f"P_{p:.4f}"])
+        d = -local_slope(t, sc[f"P_{p:.4f}"])                  # delta_eff = -d ln P / d ln t
         sel = t >= 40
         ax.plot(1 / t[sel], d[sel], color=c, lw=1.8, label=f"$p = {p:.4f}$")
     ax.set_xscale("log"); ax.set_xlabel("$1/t$"); ax.set_ylabel("local slope $\\delta_{\\rm eff}(t)$")
+    ax.axhline(0.451, color=K.GREY, lw=1, ls=":", label="literature $\\delta = 0.451$")
     ax.set_ylim(0.2, 0.75)
     ax.set_title("locating $p_c$: the local slope is flat only at $p_c$")
-    ax.legend(fontsize=8.3, loc="upper left")
+    ax.legend(fontsize=8.3, loc="lower right")
     ax = axs[1]
     te = ex["t"]
     ax.loglog(te, ex["P"], color=K.ACC2, lw=2, label=f"survival $P(t)$, slope $-{float(ex['delta']):.3f}$")
@@ -230,7 +231,7 @@ def render_figure(png):
     img = mpimg.imread(png)
     fig = plt.figure(figsize=(12.6, 5.4))
     ax = fig.add_axes([0.0, 0.0, 0.70, 1.0]); ax.imshow(img); ax.axis("off")
-    ax.set_title(f"one avalanche at $p = {float(cl['p']):.4f}$: {len(pts):,} active sites over {pts[:,2].max()+1} steps".replace(",", " "),
+    ax.set_title(f"one avalanche at $p = {float(cl['p']):.4f}$: {len(pts):,} active sites over {pts[:,2].max()+1} steps".replace(",", " "),
                  fontsize=11)
     ax2 = fig.add_axes([0.76, 0.14, 0.22, 0.72])
     n_t = np.bincount(pts[:, 2])

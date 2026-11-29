@@ -23,6 +23,7 @@ class Deck11(GeoDeck):
                          "RMS pairwise correlation against network size: simulation, linear response, slope $-1/2$.")
         self.show_figure("ch11_fdt", "Fluctuation = response only for symmetric couplings",
                          "Symmetric $J$: points on the diagonal (0.99). Asymmetric $J$: scattered (0.69). No detailed balance, no equality.")
+        self.add_currents()
         self.recap(["Mean field gives the rates; linearising around it gives the fluctuations",
                     "Stationary covariance solves the Lyapunov equation $AC + CA^{\\mathsf T} + D = 0$",
                     "Pairwise correlations are $O(1/\\sqrt N)$, but many small correlations add up",
@@ -69,3 +70,23 @@ class Deck11(GeoDeck):
         self.wait(HOLD)
         self.next_slide("coupled")
         self.clear()
+
+    def add_currents(self):
+        h = heading("Detailed balance as a picture: does probability circulate?")
+        axs = [plane((-1.5, 1.5, 1), (-1.5, 1.5, 1), width=4.6, height=4.6, at=pt(-3.3 + 6.6 * j, -0.5),
+                     xlabel="\\delta x_1", ylabel="\\delta x_2", ticks=False) for j in range(2)]
+        self.play(m.FadeIn(h), *[m.Create(a) for a in axs], run_time=0.8)
+        for ax, s, lab in ((axs[0], 1, "symmetric: $\\vec J = 0$"), (axs[1], -1, "antisymmetric: a whirlpool")):
+            A = np.array([[-1, 0.8], [0.8 * s, -1]])
+            from scipy.linalg import solve_continuous_lyapunov
+            C = solve_continuous_lyapunov(A, -0.5 * np.eye(2)); Om = A + 0.25 * np.linalg.inv(C)
+            w, V = np.linalg.eigh(C); t = np.linspace(0, 2 * np.pi, 120)
+            self.play(m.Create(curve(ax, (V @ (2 * np.sqrt(w)[:, None] * np.vstack([np.cos(t), np.sin(t)]))).T, color=BLUE, width=3)))
+            if s < 0:
+                self.play(m.FadeIn(vfield(ax, lambda x, y: tuple(Om @ np.array([x, y])), (-1.2, 1.2), (-1.2, 1.2), n=9, color=MAGENTA)))
+            self.play(m.FadeIn(prose(lab, font_size=24, color=MAGENTA if s < 0 else INK).next_to(ax, m.UP, buff=0.1)))
+            self.next_slide(lab)
+        msg = prose("$\\vec J = (A + \\tfrac12 D C^{-1})\\vec x\\,p$ vanishes iff $AD = DA^{\\mathsf T}$: the circulation is why response $\\neq$ covariance", font_size=22, color=YELLOW).to_edge(m.DOWN, buff=0.15)
+        self.play(m.FadeIn(msg)); self.wait(HOLD); self.next_slide("currents"); self.clear()
+        self.show_figure("ch11_currents", "Currents: zero with symmetric, circulating with antisymmetric couplings",
+                         "Ray flux $\\phi'g/2\\pi = 0.127$; the nonlinear FEM whirlpool tends to it as $N$ grows (0.130, 0.128, 0.127).")

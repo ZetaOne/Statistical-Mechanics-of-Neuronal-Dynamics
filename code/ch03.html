@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>ch03.py</h1><p></p>
 <div class="row"><a class="btn ghost" href="../statmech-neuro.html#ch03">Read chapter</a>
 <a class="btn ghost" href="raw/ch03.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>ch03.py &middot; 106 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch03.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>ch03.py &middot; 115 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch03.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -716,7 +716,16 @@ footer a { color: var(--fg) }
 103
 104
 105
-106</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 3: Random Processes.&quot;&quot;&quot;
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 3: Random Processes.&quot;&quot;&quot;
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -738,6 +747,7 @@ class Deck03(GeoDeck):
         self.langevin_steps()
         self.cloud()
         self.fp_steps()
+        self.add_current_1d2d()
         self.lif()
         self.show_figure(&quot;ch03_lif&quot;, &quot;Noise makes a sub-threshold neuron fire&quot;,
                          &quot;Rate 0.246 in XPPAUT against 0.257 from Siegert&#x27;s formula; irregular intervals (CV 0.64).&quot;)
@@ -822,6 +832,14 @@ class Deck03(GeoDeck):
         self.wait(HOLD)
         self.next_slide(&quot;lif&quot;)
         self.clear()
+
+    def add_current_1d2d(self):
+        self.steps(&quot;Stationary is not still&quot;, [
+            (r&quot;1\text{-D}: \ \partial_x J = 0,\ J(\pm\infty) = 0 \ \Rightarrow\ J \equiv 0&quot;, &quot;on a line the current has nowhere to go: stationary means detailed balance&quot;),
+            (r&quot;2\text{-D}: \ \nabla\cdot\vec J = 0 \ \not\Rightarrow\ \vec J = 0&quot;, &quot;in the plane it can circulate in closed loops (Chapter 11)&quot;),
+        ], eq_size=34)
+        self.show_figure(&quot;ch11_currents&quot;, &quot;A whirlpool of probability&quot;,
+                         &quot;Two coupled units: symmetric couplings give no current, antisymmetric ones a steady rotation.&quot;)
 </code></pre></div></div>
 </div>
 </main>

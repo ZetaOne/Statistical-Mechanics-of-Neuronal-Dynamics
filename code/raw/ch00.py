@@ -23,6 +23,7 @@ class Deck00(GeoDeck):
                          "Heat capacity of the 2-D Ising model two ways: slope of $\\langle E\\rangle$ and energy variance $/T^2$.")
         self.mean_field()
         self.landau()
+        self.add_landau3d()
         self.show_figure("ch00_landau", "Landau free energy: second- and first-order transitions",
                          "A quartic term with positive sign gives a smooth (second-order) transition; a negative one, a jump.")
         self.show_figure("ch00_corr", "At the critical point correlations become long-ranged",
@@ -159,4 +160,16 @@ class Deck00(GeoDeck):
         self.play(T.animate.set_value(0.8), run_time=5, rate_func=m.linear)
         self.wait(HOLD)
         self.next_slide("two valleys")
+        self.clear()
+
+    def add_landau3d(self):
+        """Item 8: the Landau free energy as a rendered surface over (m, T) (Blender still)."""
+        h = heading("One valley splits into two: the free energy over $(m, T)$")
+        im = m.ImageMobject(str(DATA / "blender" / "ch00_landau3d_dark.png"))
+        im.scale_to_fit_height(6.0).move_to(pt(0, -0.45))
+        self.play(m.FadeIn(h), m.FadeIn(im), run_time=1.0)
+        c = prose("hot slices: one valley; at $T_c = 4$ the floor goes flat; below, two grooves at $m = \\pm m^*(T)$", font_size=22, color=MUTED).to_edge(m.DOWN, buff=0.12)
+        self.play(m.FadeIn(c))
+        self.wait(HOLD)
+        self.next_slide("landau surface")
         self.clear()

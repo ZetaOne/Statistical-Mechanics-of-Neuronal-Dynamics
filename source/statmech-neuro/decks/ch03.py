@@ -20,6 +20,7 @@ class Deck03(GeoDeck):
         self.langevin_steps()
         self.cloud()
         self.fp_steps()
+        self.add_current_1d2d()
         self.lif()
         self.show_figure("ch03_lif", "Noise makes a sub-threshold neuron fire",
                          "Rate 0.246 in XPPAUT against 0.257 from Siegert's formula; irregular intervals (CV 0.64).")
@@ -104,3 +105,11 @@ class Deck03(GeoDeck):
         self.wait(HOLD)
         self.next_slide("lif")
         self.clear()
+
+    def add_current_1d2d(self):
+        self.steps("Stationary is not still", [
+            (r"1\text{-D}: \ \partial_x J = 0,\ J(\pm\infty) = 0 \ \Rightarrow\ J \equiv 0", "on a line the current has nowhere to go: stationary means detailed balance"),
+            (r"2\text{-D}: \ \nabla\cdot\vec J = 0 \ \not\Rightarrow\ \vec J = 0", "in the plane it can circulate in closed loops (Chapter 11)"),
+        ], eq_size=34)
+        self.show_figure("ch11_currents", "A whirlpool of probability",
+                         "Two coupled units: symmetric couplings give no current, antisymmetric ones a steady rotation.")

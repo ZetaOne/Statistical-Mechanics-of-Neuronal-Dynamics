@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>add13_dp3d.py</h1><p></p>
 <div class="row">
 <a class="btn ghost" href="raw/add13_dp3d.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>add13_dp3d.py &middot; 254 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/add13_dp3d.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>add13_dp3d.py &middot; 255 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/add13_dp3d.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -864,7 +864,8 @@ footer a { color: var(--fg) }
 251
 252
 253
-254</pre><pre><code class="language-python">&quot;&quot;&quot;Addition 13 (SM ch13; WC ch20): avalanches as objects in space-time -- 2+1-D bond directed percolation.
+254
+255</pre><pre><code class="language-python">&quot;&quot;&quot;Addition 13 (SM ch13; WC ch20): avalanches as objects in space-time -- 2+1-D bond directed percolation.
 
 Bond DP on the square lattice: a site (x, y) is active at time t+1 if at least one of its four neighbours
 (x +- 1, y), (x, y +- 1) was active at time t AND the bond from that neighbour is open (probability p, drawn afresh
@@ -1014,7 +1015,7 @@ def scan():
     out = {&quot;t&quot;: t}
     for p, (P, N, R2, n) in fine.items():
         out[f&quot;P_{p:.4f}&quot;] = P; out[f&quot;N_{p:.4f}&quot;] = N; out[f&quot;R2_{p:.4f}&quot;] = R2
-        d = local_slope(t, P); th = -local_slope(t, N)
+        d = -local_slope(t, P); th = local_slope(t, N)        # local_slope is d ln P / d ln t (negative for P)
         print(f&quot;  p = {p:.4f}: delta_eff at t = 125, 250, 500, 1000: {d[124]:.3f}, {d[249]:.3f}, {d[499]:.3f}, {d[999]:.3f};&quot;
               f&quot; theta_eff: {th[124]:.3f}, {th[249]:.3f}, {th[499]:.3f}, {th[999]:.3f}&quot;, flush=True)
     for p, (P, N, R2, n) in coarse.items():
@@ -1062,13 +1063,14 @@ def figure():
     cols = [K.BLUE, K.ACC, K.ACC2, K.ORANGE, K.GREEN]
     ax = axs[0]
     for p, c in zip(fine, cols):
-        d = local_slope(t, sc[f&quot;P_{p:.4f}&quot;])
+        d = -local_slope(t, sc[f&quot;P_{p:.4f}&quot;])                  # delta_eff = -d ln P / d ln t
         sel = t &gt;= 40
         ax.plot(1 / t[sel], d[sel], color=c, lw=1.8, label=f&quot;$p = {p:.4f}$&quot;)
     ax.set_xscale(&quot;log&quot;); ax.set_xlabel(&quot;$1/t$&quot;); ax.set_ylabel(&quot;local slope $\\delta_{\\rm eff}(t)$&quot;)
+    ax.axhline(0.451, color=K.GREY, lw=1, ls=&quot;:&quot;, label=&quot;literature $\\delta = 0.451$&quot;)
     ax.set_ylim(0.2, 0.75)
     ax.set_title(&quot;locating $p_c$: the local slope is flat only at $p_c$&quot;)
-    ax.legend(fontsize=8.3, loc=&quot;upper left&quot;)
+    ax.legend(fontsize=8.3, loc=&quot;lower right&quot;)
     ax = axs[1]
     te = ex[&quot;t&quot;]
     ax.loglog(te, ex[&quot;P&quot;], color=K.ACC2, lw=2, label=f&quot;survival $P(t)$, slope $-{float(ex[&#x27;delta&#x27;]):.3f}$&quot;)
@@ -1096,7 +1098,7 @@ def render_figure(png):
     img = mpimg.imread(png)
     fig = plt.figure(figsize=(12.6, 5.4))
     ax = fig.add_axes([0.0, 0.0, 0.70, 1.0]); ax.imshow(img); ax.axis(&quot;off&quot;)
-    ax.set_title(f&quot;one avalanche at $p = {float(cl[&#x27;p&#x27;]):.4f}$: {len(pts):,} active sites over {pts[:,2].max()+1} steps&quot;.replace(&quot;,&quot;, &quot; &quot;),
+    ax.set_title(f&quot;one avalanche at $p = {float(cl[&#x27;p&#x27;]):.4f}$: {len(pts):,} active sites over {pts[:,2].max()+1} steps&quot;.replace(&quot;,&quot;, &quot; &quot;),
                  fontsize=11)
     ax2 = fig.add_axes([0.76, 0.14, 0.22, 0.72])
     n_t = np.bincount(pts[:, 2])

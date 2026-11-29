@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>ch11.py</h1><p></p>
 <div class="row"><a class="btn ghost" href="../statmech-neuro.html#ch11">Read chapter</a>
 <a class="btn ghost" href="raw/ch11.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>ch11.py &middot; 71 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch11.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>ch11.py &middot; 92 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch11.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -681,7 +681,28 @@ footer a { color: var(--fg) }
 68
 69
 70
-71</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 11: Finite Size and Correlations.&quot;&quot;&quot;
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 11: Finite Size and Correlations.&quot;&quot;&quot;
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -706,6 +727,7 @@ class Deck11(GeoDeck):
                          &quot;RMS pairwise correlation against network size: simulation, linear response, slope $-1/2$.&quot;)
         self.show_figure(&quot;ch11_fdt&quot;, &quot;Fluctuation = response only for symmetric couplings&quot;,
                          &quot;Symmetric $J$: points on the diagonal (0.99). Asymmetric $J$: scattered (0.69). No detailed balance, no equality.&quot;)
+        self.add_currents()
         self.recap([&quot;Mean field gives the rates; linearising around it gives the fluctuations&quot;,
                     &quot;Stationary covariance solves the Lyapunov equation $AC + CA^{\\mathsf T} + D = 0$&quot;,
                     &quot;Pairwise correlations are $O(1/\\sqrt N)$, but many small correlations add up&quot;,
@@ -752,6 +774,26 @@ class Deck11(GeoDeck):
         self.wait(HOLD)
         self.next_slide(&quot;coupled&quot;)
         self.clear()
+
+    def add_currents(self):
+        h = heading(&quot;Detailed balance as a picture: does probability circulate?&quot;)
+        axs = [plane((-1.5, 1.5, 1), (-1.5, 1.5, 1), width=4.6, height=4.6, at=pt(-3.3 + 6.6 * j, -0.5),
+                     xlabel=&quot;\\delta x_1&quot;, ylabel=&quot;\\delta x_2&quot;, ticks=False) for j in range(2)]
+        self.play(m.FadeIn(h), *[m.Create(a) for a in axs], run_time=0.8)
+        for ax, s, lab in ((axs[0], 1, &quot;symmetric: $\\vec J = 0$&quot;), (axs[1], -1, &quot;antisymmetric: a whirlpool&quot;)):
+            A = np.array([[-1, 0.8], [0.8 * s, -1]])
+            from scipy.linalg import solve_continuous_lyapunov
+            C = solve_continuous_lyapunov(A, -0.5 * np.eye(2)); Om = A + 0.25 * np.linalg.inv(C)
+            w, V = np.linalg.eigh(C); t = np.linspace(0, 2 * np.pi, 120)
+            self.play(m.Create(curve(ax, (V @ (2 * np.sqrt(w)[:, None] * np.vstack([np.cos(t), np.sin(t)]))).T, color=BLUE, width=3)))
+            if s &lt; 0:
+                self.play(m.FadeIn(vfield(ax, lambda x, y: tuple(Om @ np.array([x, y])), (-1.2, 1.2), (-1.2, 1.2), n=9, color=MAGENTA)))
+            self.play(m.FadeIn(prose(lab, font_size=24, color=MAGENTA if s &lt; 0 else INK).next_to(ax, m.UP, buff=0.1)))
+            self.next_slide(lab)
+        msg = prose(&quot;$\\vec J = (A + \\tfrac12 D C^{-1})\\vec x\\,p$ vanishes iff $AD = DA^{\\mathsf T}$: the circulation is why response $\\neq$ covariance&quot;, font_size=22, color=YELLOW).to_edge(m.DOWN, buff=0.15)
+        self.play(m.FadeIn(msg)); self.wait(HOLD); self.next_slide(&quot;currents&quot;); self.clear()
+        self.show_figure(&quot;ch11_currents&quot;, &quot;Currents: zero with symmetric, circulating with antisymmetric couplings&quot;,
+                         &quot;Ray flux $\\phi&#x27;g/2\\pi = 0.127$; the nonlinear FEM whirlpool tends to it as $N$ grows (0.130, 0.128, 0.127).&quot;)
 </code></pre></div></div>
 </div>
 </main>

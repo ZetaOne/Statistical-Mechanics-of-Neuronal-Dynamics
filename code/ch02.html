@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>ch02.py</h1><p></p>
 <div class="row"><a class="btn ghost" href="../statmech-neuro.html#ch02">Read chapter</a>
 <a class="btn ghost" href="raw/ch02.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>ch02.py &middot; 102 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch02.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>ch02.py &middot; 133 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch02.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -712,7 +712,38 @@ footer a { color: var(--fg) }
 99
 100
 101
-102</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 2: Probability, Entropy and the Ising Model.&quot;&quot;&quot;
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 2: Probability, Entropy and the Ising Model.&quot;&quot;&quot;
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -736,6 +767,9 @@ class Deck02(GeoDeck):
         self.mf_steps()
         self.show_figure(&quot;ch02_meanfield&quot;, &quot;Mean field against the exact 2-D Ising model&quot;,
                          &quot;Mean field predicts $T_c = 4$; Monte Carlo and Onsager give $T_c = 2.27$. Susceptibility peaks at $T_c$.&quot;)
+        self.add_dimension()
+        self.show_figure(&quot;ch02_ising3d_render&quot;, &quot;Critical clusters in three dimensions&quot;,
+                         &quot;$48^3$ spins at $T_c$: the largest Fortuin–Kasteleyn clusters, the objects a Wolff update flips.&quot;)
         self.sigmoid()
         self.recap([&quot;Entropy $S = -\\sum p\\ln p$ measures spread; Boltzmann maximises it at fixed $\\langle E\\rangle$&quot;,
                     &quot;Ising energy $E = -J\\sum s_is_j - h\\sum s_i$: neighbours like to agree&quot;,
@@ -813,6 +847,34 @@ class Deck02(GeoDeck):
         self.play(T.animate.set_value(2.0), run_time=4)
         self.wait(HOLD)
         self.next_slide(&quot;sigmoid&quot;)
+        self.clear()
+
+    def add_dimension(self):
+        &quot;&quot;&quot;Item 14: mean field improves with the number of neighbours z = 2d (Monte Carlo T_c in d = 2, 3, 4).&quot;&quot;&quot;
+        d = data(&quot;ch02_ising3d&quot;)
+        h = heading(&quot;More neighbours, better mean field&quot;)
+        self.play(m.FadeIn(h), run_time=0.6)
+        ax = plane((1, 4, 1), (0, 8, 2), width=4.8, height=4.4, at=pt(-3.6, -0.5), xlabel=&quot;d&quot;, ylabel=&quot;T_c&quot;)
+        self.play(m.Create(ax), run_time=0.8)
+        ds = np.array([1.0, 2.0, 3.0, 4.0])
+        mf = curve(ax, np.column_stack([ds, 2 * ds]), color=MUTED, width=4)
+        self.play(m.Create(mf), run_time=0.8)
+        self.add(prose(&quot;mean field $T_c = 2d$&quot;, font_size=22, color=MUTED).move_to(ax.c2p(1.9, 7.3)))
+        self.next_slide(&quot;mean field line&quot;)
+        meas = [float(d[f&quot;d{k}_cross&quot;][-1, 0]) for k in (2, 3, 4)]
+        dots = m.VGroup(*[dot(ax, (k, v), color=MAGENTA, r=0.11) for k, v in zip((2, 3, 4), meas)])
+        self.play(m.FadeIn(dots), run_time=0.8)
+        rows = m.VGroup(*[prose(f&quot;$d = {k}$: Monte Carlo {v:.3f}, mean field {2*k}, ratio {v/(2*k):.2f}&quot;, font_size=24, color=INK)
+                          for k, v in zip((2, 3, 4), meas)]).arrange(m.DOWN, aligned_edge=m.LEFT, buff=0.3)
+        rows.scale_to_fit_width(min(rows.width, 6.6)).move_to(pt(3.0, 0.6))
+        for r in rows:
+            self.play(m.FadeIn(r, shift=m.RIGHT * 0.2), run_time=0.5)
+        self.next_slide(&quot;measured Tc&quot;)
+        why = prose(&quot;each spin feels the sum of $2d$ neighbours;\nthe more terms, the better the sum averages out\n(law of large numbers). Mean field is exact above $d = 4$.&quot;,
+                    font_size=24, color=YELLOW, width=6.6).move_to(pt(3.0, -2.2))
+        self.play(m.FadeIn(why), run_time=0.6)
+        self.wait(HOLD)
+        self.next_slide(&quot;why&quot;)
         self.clear()
 </code></pre></div></div>
 </div>

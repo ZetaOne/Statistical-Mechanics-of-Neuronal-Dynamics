@@ -218,7 +218,7 @@ def figure():
             ax.axvline(true, color=K.ACC, lw=1.4, ls=":")
         ax.set_xlabel("temperature $T$"); ax.set_ylabel("Binder cumulant $U_L$")
         lab = "square lattice" if d == 2 else "simple cubic lattice"
-        ax.set_title(f"{lab}: crossing at $T = {Tc:.3f} \\pm {e:.3f}$")
+        ax.set_title(f"{lab}: crossing at $T = {Tc:.4f} \\pm {e:.4f}$")
         ax.legend(fontsize=8.5, loc="lower left")
     axs[0].text(0.97, 0.95, f"dotted: Onsager {TC2:.4f}", transform=axs[0].transAxes, ha="right", va="top",
                 fontsize=8.5, color=K.ACC, bbox=K.BOX)
@@ -254,7 +254,7 @@ def render_figure(png=None):
     sz = c["sizes"]
     L = int(c["L"])
     ax.set_title(f"$48^3$ spins at $T = {float(c['T']):.3f}$: the {6} largest Fortuin–Kasteleyn clusters "
-                 f"({sz[0]:,}, {sz[1]:,}, {sz[2]:,}, ... sites)".replace(",", " "), fontsize=10.5)
+                 "(" + ", ".join(f"{int(v):,}".replace(",", " ") for v in sz[:3]) + ", ... sites)", fontsize=10.5)
     K.save(fig, "ch02_ising3d_render", wide=False, labels=False)
 
 

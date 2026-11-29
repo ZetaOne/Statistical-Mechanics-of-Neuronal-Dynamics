@@ -47,6 +47,18 @@
   "script": "ch02_figs.py",
   "wide": true
  },
+ "ch02_ising3d": {
+  "file": "ch02_ising3d.svg",
+  "png": "ch02_ising3d.png",
+  "script": "add14_ising3d.py",
+  "wide": true
+ },
+ "ch02_ising3d_render": {
+  "file": "ch02_ising3d_render.svg",
+  "png": "ch02_ising3d_render.png",
+  "script": "add14_ising3d.py",
+  "wide": false
+ },
  "ch02_meanfield": {
   "file": "ch02_meanfield.svg",
   "png": "ch02_meanfield.png",
@@ -298,6 +310,18 @@
   "file": "ch13_branching.svg",
   "png": "ch13_branching.png",
   "script": "ch13_figs.py",
+  "wide": true
+ },
+ "ch13_dp3d": {
+  "file": "ch13_dp3d.svg",
+  "png": "ch13_dp3d.png",
+  "script": "add13_dp3d.py",
+  "wide": true
+ },
+ "ch13_dp3d_render": {
+  "file": "ch13_dp3d_render.svg",
+  "png": "ch13_dp3d_render.png",
+  "script": "add13_dp3d.py",
   "wide": true
  },
  "ch13_network": {

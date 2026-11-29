@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>add08_landscapes.py</h1><p></p>
 <div class="row">
 <a class="btn ghost" href="raw/add08_landscapes.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>add08_landscapes.py &middot; 337 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/add08_landscapes.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>add08_landscapes.py &middot; 338 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/add08_landscapes.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -947,7 +947,8 @@ footer a { color: var(--fg) }
 334
 335
 336
-337</pre><pre><code class="language-python">&quot;&quot;&quot;Addition (item 8, Book 1): free-energy landscapes rendered in Blender, with balls that follow computed trajectories.
+337
+338</pre><pre><code class="language-python">&quot;&quot;&quot;Addition (item 8, Book 1): free-energy landscapes rendered in Blender, with balls that follow computed trajectories.
 
 (1) SM ch00: the mean-field Ising free energy (0.6), f(m; T) - f(0; T), as a surface over (m, T) for zJ = 4, h = 0.
     The valley floor is drawn from the roots of m = tanh(4m/T); balls follow the mean-field Glauber equation
@@ -1015,6 +1016,7 @@ def landau():
     Ts = np.linspace(2.0, 6.0, 161)
     M, TT = np.meshgrid(ms, Ts)
     Fz = f_ising(M, TT) - f_ising(0 * M, TT)               # subtract f(0; T): a constant per T, shape unchanged
+    Fz = np.clip(Fz, -0.66, 0.62)                          # keep the scene compact: cut the steep walls; valleys and curves untouched
     # checks: minima of f on each T row vs tanh roots
     errs = []
     for T in (2.0, 2.5, 3.0, 3.5, 3.9):
@@ -1023,7 +1025,7 @@ def landau():
     curv = [(f_ising(1e-4, T) + f_ising(-1e-4, T) - 2 * f_ising(0.0, T)) / 1e-8 for T in (3.5, 4.0, 4.5)]
     print(f&quot;[check] Landau: max |argmin f - root of m = tanh(4m/T)| over T in 2..3.9 = {max(errs):.1e}&quot;)
     print(f&quot;[check] Landau: f&#x27;&#x27;(0) at T = 3.5, 4, 4.5 = {curv[0]:.4f}, {curv[1]:.4f}, {curv[2]:.4f}  (theory T - 4)&quot;)
-    SX, SY, SZ = 4.0, 1.4, 6.0
+    SX, SY, SZ = 4.0, 1.4, 3.0
     wx = lambda m: m * SX
     wy = lambda T: (T - 4.0) * SY
     wz = lambda fz: fz * SZ
@@ -1053,7 +1055,7 @@ def landau():
     A[&quot;ends&quot;] = np.array([A[&quot;b1&quot;][-1], A[&quot;b2&quot;][-1], A[&quot;b1&quot;][0], A[&quot;b2&quot;][0], A[&quot;b3&quot;][-1]])
     mats = dict(surf=dict(vcol=True, rough=0.45), valley=dict(color=K.ACC2, rough=0.35), tc=dict(color=K.ORANGE, rough=0.4),
                 ball=dict(color=K.ORANGE, rough=0.25), trail=dict(color=&quot;#333333&quot;, rough=0.4), axis=dict(color=&quot;#59626d&quot;, rough=0.6))
-    spec = dict(render=dict(w=1500, h=1000, samples=32), camera=dict(loc=[-9.5, -10.5, 8.5], target=[0, 0.3, -0.6], lens=44),
+    spec = dict(render=dict(w=1500, h=1000, samples=32), camera=dict(loc=[-11.5, -12.5, 9.0], target=[0, 0.0, -0.9], lens=40),
                 floor=zf - 0.01, materials=mats,
                 meshes=[dict(name=&quot;surf&quot;, verts=&quot;sv&quot;, faces=&quot;sf&quot;, mat=&quot;surf&quot;, colors=&quot;sc&quot;)],
                 tubes=[dict(name=&quot;vp&quot;, pts=&quot;vp&quot;, radius=0.04, mat=&quot;valley&quot;), dict(name=&quot;vm&quot;, pts=&quot;vm&quot;, radius=0.04, mat=&quot;valley&quot;),
@@ -1078,15 +1080,15 @@ def landau():
         for (x, y), l in zip(anc[&quot;tT&quot;] - off, (&quot;2&quot;, &quot;$T_c = 4$&quot;, &quot;6&quot;)):
             ax.text(x + 18, y, l, color=ink, fontsize=10, ha=&quot;left&quot;, va=&quot;center&quot;)
         tm = anc[&quot;tm&quot;] - off; tT = anc[&quot;tT&quot;] - off
-        ax.text(tm[1, 0], tm[1, 1] + 75, &quot;magnetisation $m$&quot;, color=ink, fontsize=12, ha=&quot;center&quot;)
-        ax.text(tT[1, 0] + 120, tT[1, 1] + 60, &quot;temperature $T$&quot;, color=ink, fontsize=12, ha=&quot;left&quot;)
+        ax.text(tm[1, 0] + 60, tm[1, 1] + 120, &quot;magnetisation $m$&quot;, color=ink, fontsize=12, ha=&quot;center&quot;)
+        ax.text(tT[0, 0] + 90, tT[0, 1] + 70, &quot;temperature $T$&quot;, color=ink, fontsize=12, ha=&quot;left&quot;)
         e = anc[&quot;ends&quot;] - off
         ax.annotate(&quot;valley floor = root of\n$m = \\tanh(4m/T)$&quot;, xy=e[0], xytext=(e[0][0] + 80, e[0][1] - 230), color=K.ACC2 if not dark else &quot;#e0559a&quot;,
                     fontsize=10.5, arrowprops=dict(arrowstyle=&quot;-&quot;, color=K.ACC2 if not dark else &quot;#e0559a&quot;, lw=0.8))
         ax.annotate(&quot;$T = 5$: rolls back to $m = 0$&quot;, xy=e[1], xytext=(e[1][0] - 330, e[1][1] - 190), color=ink, fontsize=10.5,
                     arrowprops=dict(arrowstyle=&quot;-&quot;, color=ink, lw=0.8))
         tc = anc[&quot;tcl&quot;] - off
-        ax.annotate(&quot;$T = T_c$: flat bottom&quot;, xy=tc[70], xytext=(tc[70][0] + 120, tc[70][1] + 120), color=K.ORANGE, fontsize=10.5,
+        ax.annotate(&quot;$T = T_c$: flat bottom&quot;, xy=tc[70], xytext=(tc[70][0] - 760, tc[70][1] + 150), color=K.ORANGE, fontsize=10.5,
                     arrowprops=dict(arrowstyle=&quot;-&quot;, color=K.ORANGE, lw=0.8))
         return fig
     fig = comp(False)

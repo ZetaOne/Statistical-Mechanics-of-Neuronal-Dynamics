@@ -24,6 +24,8 @@ class Deck12(GeoDeck):
         self.show_figure("ch12_loop", "The one-loop shift of the mean",
                          "$\\dot x = -x + 0.3x^2 + \\sqrt D\\xi$: noise moves the mean to $aD/2k^2$, as the tadpole diagram predicts.")
         self.escape()
+        self.show_figure("ch12_exittime", "Mean exit time from every start: a plateau and a cliff",
+                         "$\\vec F\\cdot\\nabla T + \\frac D2\\nabla^2 T = -1$; FEM = exact quadrature; Kramers' slope $2\\Delta V = 0.5$.")
         self.show_figure("ch12_escape", "Escapes follow the most probable path",
                          "60 escapes over a barrier, aligned in time: they cluster around the time-reversed relaxation path.")
         self.recap(["Gaussian noise makes every history $x(t)$ have a probability: $e^{-\\frac{1}{2D}\\int(\\dot x - f)^2dt}$",

@@ -66,6 +66,7 @@ def landau():
     Ts = np.linspace(2.0, 6.0, 161)
     M, TT = np.meshgrid(ms, Ts)
     Fz = f_ising(M, TT) - f_ising(0 * M, TT)               # subtract f(0; T): a constant per T, shape unchanged
+    Fz = np.clip(Fz, -0.66, 0.62)                          # keep the scene compact: cut the steep walls; valleys and curves untouched
     # checks: minima of f on each T row vs tanh roots
     errs = []
     for T in (2.0, 2.5, 3.0, 3.5, 3.9):
@@ -74,7 +75,7 @@ def landau():
     curv = [(f_ising(1e-4, T) + f_ising(-1e-4, T) - 2 * f_ising(0.0, T)) / 1e-8 for T in (3.5, 4.0, 4.5)]
     print(f"[check] Landau: max |argmin f - root of m = tanh(4m/T)| over T in 2..3.9 = {max(errs):.1e}")
     print(f"[check] Landau: f''(0) at T = 3.5, 4, 4.5 = {curv[0]:.4f}, {curv[1]:.4f}, {curv[2]:.4f}  (theory T - 4)")
-    SX, SY, SZ = 4.0, 1.4, 6.0
+    SX, SY, SZ = 4.0, 1.4, 3.0
     wx = lambda m: m * SX
     wy = lambda T: (T - 4.0) * SY
     wz = lambda fz: fz * SZ
@@ -104,7 +105,7 @@ def landau():
     A["ends"] = np.array([A["b1"][-1], A["b2"][-1], A["b1"][0], A["b2"][0], A["b3"][-1]])
     mats = dict(surf=dict(vcol=True, rough=0.45), valley=dict(color=K.ACC2, rough=0.35), tc=dict(color=K.ORANGE, rough=0.4),
                 ball=dict(color=K.ORANGE, rough=0.25), trail=dict(color="#333333", rough=0.4), axis=dict(color="#59626d", rough=0.6))
-    spec = dict(render=dict(w=1500, h=1000, samples=32), camera=dict(loc=[-9.5, -10.5, 8.5], target=[0, 0.3, -0.6], lens=44),
+    spec = dict(render=dict(w=1500, h=1000, samples=32), camera=dict(loc=[-11.5, -12.5, 9.0], target=[0, 0.0, -0.9], lens=40),
                 floor=zf - 0.01, materials=mats,
                 meshes=[dict(name="surf", verts="sv", faces="sf", mat="surf", colors="sc")],
                 tubes=[dict(name="vp", pts="vp", radius=0.04, mat="valley"), dict(name="vm", pts="vm", radius=0.04, mat="valley"),
@@ -129,15 +130,15 @@ def landau():
         for (x, y), l in zip(anc["tT"] - off, ("2", "$T_c = 4$", "6")):
             ax.text(x + 18, y, l, color=ink, fontsize=10, ha="left", va="center")
         tm = anc["tm"] - off; tT = anc["tT"] - off
-        ax.text(tm[1, 0], tm[1, 1] + 75, "magnetisation $m$", color=ink, fontsize=12, ha="center")
-        ax.text(tT[1, 0] + 120, tT[1, 1] + 60, "temperature $T$", color=ink, fontsize=12, ha="left")
+        ax.text(tm[1, 0] + 60, tm[1, 1] + 120, "magnetisation $m$", color=ink, fontsize=12, ha="center")
+        ax.text(tT[0, 0] + 90, tT[0, 1] + 70, "temperature $T$", color=ink, fontsize=12, ha="left")
         e = anc["ends"] - off
         ax.annotate("valley floor = root of\n$m = \\tanh(4m/T)$", xy=e[0], xytext=(e[0][0] + 80, e[0][1] - 230), color=K.ACC2 if not dark else "#e0559a",
                     fontsize=10.5, arrowprops=dict(arrowstyle="-", color=K.ACC2 if not dark else "#e0559a", lw=0.8))
         ax.annotate("$T = 5$: rolls back to $m = 0$", xy=e[1], xytext=(e[1][0] - 330, e[1][1] - 190), color=ink, fontsize=10.5,
                     arrowprops=dict(arrowstyle="-", color=ink, lw=0.8))
         tc = anc["tcl"] - off
-        ax.annotate("$T = T_c$: flat bottom", xy=tc[70], xytext=(tc[70][0] + 120, tc[70][1] + 120), color=K.ORANGE, fontsize=10.5,
+        ax.annotate("$T = T_c$: flat bottom", xy=tc[70], xytext=(tc[70][0] - 760, tc[70][1] + 150), color=K.ORANGE, fontsize=10.5,
                     arrowprops=dict(arrowstyle="-", color=K.ORANGE, lw=0.8))
         return fig
     fig = comp(False)

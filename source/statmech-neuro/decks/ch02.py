@@ -22,6 +22,9 @@ class Deck02(GeoDeck):
         self.mf_steps()
         self.show_figure("ch02_meanfield", "Mean field against the exact 2-D Ising model",
                          "Mean field predicts $T_c = 4$; Monte Carlo and Onsager give $T_c = 2.27$. Susceptibility peaks at $T_c$.")
+        self.add_dimension()
+        self.show_figure("ch02_ising3d_render", "Critical clusters in three dimensions",
+                         "$48^3$ spins at $T_c$: the largest Fortuin–Kasteleyn clusters, the objects a Wolff update flips.")
         self.sigmoid()
         self.recap(["Entropy $S = -\\sum p\\ln p$ measures spread; Boltzmann maximises it at fixed $\\langle E\\rangle$",
                     "Ising energy $E = -J\\sum s_is_j - h\\sum s_i$: neighbours like to agree",
@@ -99,4 +102,32 @@ class Deck02(GeoDeck):
         self.play(T.animate.set_value(2.0), run_time=4)
         self.wait(HOLD)
         self.next_slide("sigmoid")
+        self.clear()
+
+    def add_dimension(self):
+        """Item 14: mean field improves with the number of neighbours z = 2d (Monte Carlo T_c in d = 2, 3, 4)."""
+        d = data("ch02_ising3d")
+        h = heading("More neighbours, better mean field")
+        self.play(m.FadeIn(h), run_time=0.6)
+        ax = plane((1, 4, 1), (0, 8, 2), width=4.8, height=4.4, at=pt(-3.6, -0.5), xlabel="d", ylabel="T_c")
+        self.play(m.Create(ax), run_time=0.8)
+        ds = np.array([1.0, 2.0, 3.0, 4.0])
+        mf = curve(ax, np.column_stack([ds, 2 * ds]), color=MUTED, width=4)
+        self.play(m.Create(mf), run_time=0.8)
+        self.add(prose("mean field $T_c = 2d$", font_size=22, color=MUTED).move_to(ax.c2p(1.9, 7.3)))
+        self.next_slide("mean field line")
+        meas = [float(d[f"d{k}_cross"][-1, 0]) for k in (2, 3, 4)]
+        dots = m.VGroup(*[dot(ax, (k, v), color=MAGENTA, r=0.11) for k, v in zip((2, 3, 4), meas)])
+        self.play(m.FadeIn(dots), run_time=0.8)
+        rows = m.VGroup(*[prose(f"$d = {k}$: Monte Carlo {v:.3f}, mean field {2*k}, ratio {v/(2*k):.2f}", font_size=24, color=INK)
+                          for k, v in zip((2, 3, 4), meas)]).arrange(m.DOWN, aligned_edge=m.LEFT, buff=0.3)
+        rows.scale_to_fit_width(min(rows.width, 6.6)).move_to(pt(3.0, 0.6))
+        for r in rows:
+            self.play(m.FadeIn(r, shift=m.RIGHT * 0.2), run_time=0.5)
+        self.next_slide("measured Tc")
+        why = prose("each spin feels the sum of $2d$ neighbours;\nthe more terms, the better the sum averages out\n(law of large numbers). Mean field is exact above $d = 4$.",
+                    font_size=24, color=YELLOW, width=6.6).move_to(pt(3.0, -2.2))
+        self.play(m.FadeIn(why), run_time=0.6)
+        self.wait(HOLD)
+        self.next_slide("why")
         self.clear()

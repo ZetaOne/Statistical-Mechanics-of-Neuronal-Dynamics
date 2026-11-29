@@ -611,7 +611,7 @@ footer a { color: var(--fg) }
 <div class="pagehead"><h1>ch00.py</h1><p></p>
 <div class="row"><a class="btn ghost" href="../statmech-neuro.html#ch00">Read chapter</a>
 <a class="btn ghost" href="raw/ch00.py" download>Download</a></div></div>
-<div class="cb"><div class="cb-head"><span>ch00.py &middot; 162 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch00.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
+<div class="cb"><div class="cb-head"><span>ch00.py &middot; 175 lines</span><span class="row" style="margin:0"><button type="button" class="cb-copy">Copy</button><a href="raw/ch00.py" download>Download</a></span></div><div class="cb-body"><pre class="ln" aria-hidden="true">1
 2
 3
 4
@@ -772,7 +772,20 @@ footer a { color: var(--fg) }
 159
 160
 161
-162</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 0: A Statistical Mechanics Primer.&quot;&quot;&quot;
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175</pre><pre><code class="language-python">&quot;&quot;&quot;Deck for Chapter 0: A Statistical Mechanics Primer.&quot;&quot;&quot;
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -797,6 +810,7 @@ class Deck00(GeoDeck):
                          &quot;Heat capacity of the 2-D Ising model two ways: slope of $\\langle E\\rangle$ and energy variance $/T^2$.&quot;)
         self.mean_field()
         self.landau()
+        self.add_landau3d()
         self.show_figure(&quot;ch00_landau&quot;, &quot;Landau free energy: second- and first-order transitions&quot;,
                          &quot;A quartic term with positive sign gives a smooth (second-order) transition; a negative one, a jump.&quot;)
         self.show_figure(&quot;ch00_corr&quot;, &quot;At the critical point correlations become long-ranged&quot;,
@@ -933,6 +947,18 @@ class Deck00(GeoDeck):
         self.play(T.animate.set_value(0.8), run_time=5, rate_func=m.linear)
         self.wait(HOLD)
         self.next_slide(&quot;two valleys&quot;)
+        self.clear()
+
+    def add_landau3d(self):
+        &quot;&quot;&quot;Item 8: the Landau free energy as a rendered surface over (m, T) (Blender still).&quot;&quot;&quot;
+        h = heading(&quot;One valley splits into two: the free energy over $(m, T)$&quot;)
+        im = m.ImageMobject(str(DATA / &quot;blender&quot; / &quot;ch00_landau3d_dark.png&quot;))
+        im.scale_to_fit_height(6.0).move_to(pt(0, -0.45))
+        self.play(m.FadeIn(h), m.FadeIn(im), run_time=1.0)
+        c = prose(&quot;hot slices: one valley; at $T_c = 4$ the floor goes flat; below, two grooves at $m = \\pm m^*(T)$&quot;, font_size=22, color=MUTED).to_edge(m.DOWN, buff=0.12)
+        self.play(m.FadeIn(c))
+        self.wait(HOLD)
+        self.next_slide(&quot;landau surface&quot;)
         self.clear()
 </code></pre></div></div>
 </div>

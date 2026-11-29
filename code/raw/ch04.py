@@ -19,6 +19,7 @@ class Deck04(GeoDeck):
         self.show_figure("ch04_recall", "Recall: overlaps converge and the energy only falls",
                          "1000 neurons, 5 patterns, zero temperature: corrupted cues return to the stored pattern.")
         self.landscape()
+        self.add_landscape3d()
         self.melt_steps()
         self.show_figure("ch04_melting", "Noise melts the memories at $T = 1$",
                          "Mean field $m = \\tanh(\\beta m)$ against Glauber simulations of 1000 neurons.")
@@ -89,3 +90,16 @@ class Deck04(GeoDeck):
             (r"m_1 = \langle \xi^1_i\tanh(\beta\xi^1_im_1)\rangle = \tanh(\beta m_1)", "$\\xi = \\pm1$ and $\\tanh$ is odd"),
             (r"T_c = 1", "the Curie–Weiss transition: memories melt"),
         ])
+
+    def add_landscape3d(self):
+        h = heading("Raise the noise: four valleys melt into one at $T = 1$")
+        self.play(m.FadeIn(h))
+        prev = None
+        for T in [0.2, 0.4, 0.6, 0.8, 0.95, 1.1]:
+            im = m.ImageMobject(str(DATA / "blender" / f"ch04_landscape3d_T{T}_dark.png"))
+            im.scale_to_fit_height(6.0).move_to(pt(0, -0.45))
+            self.play(m.FadeIn(im), *([m.FadeOut(prev)] if prev else []), run_time=0.8)
+            prev = im
+            self.wait(BEAT)
+            self.next_slide(f"T = {T}")
+        self.clear()

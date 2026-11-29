@@ -22,6 +22,9 @@ class Deck13(GeoDeck):
         self.show_figure("ch13_network", "Avalanches in a network of 10 000 neurons",
                          "Subcritical: small blips. Critical: bursts of all sizes, $s^{-3/2}$. Supercritical: never silent.")
         self.percolation()
+        self.add_dp3d()
+        self.show_figure("ch13_dp3d_render", "An avalanche is a tree in space and time",
+                         "One critical avalanche on a 2-D sheet: each cube is one active site at one time step (time runs down).")
         self.show_figure("ch13_subsampling", "We record only a few neurons",
                          "The same critical network seen through 100%, 10%, 1% of its neurons: subsampling bends the distribution.")
         self.recap(["Branching ratio $\\sigma$: activity dies ($\\sigma < 1$), runs away ($\\sigma > 1$), or is critical ($\\sigma = 1$)",
@@ -120,4 +123,37 @@ class Deck13(GeoDeck):
         self.play(m.FadeIn(msg))
         self.wait(HOLD)
         self.next_slide("percolation")
+        self.clear()
+
+    def add_dp3d(self):
+        """Item 13: 2+1-D directed percolation from one seed -- locate p_c, then read off the exponents."""
+        d = data("ch13_dp3d")
+        h = heading("On a 2-D sheet: survival and growth at $p_c$")
+        self.play(m.FadeIn(h), run_time=0.6)
+        rule = prose("each active site opens each of its 4 bonds with probability $p$;\nstart from one active site and watch the avalanche",
+                     font_size=24, color=MUTED).next_to(h, m.DOWN, buff=0.2)
+        self.play(m.FadeIn(rule), run_time=0.6)
+        ax = plane((0, 4, 1), (-3, 3, 1), width=6.6, height=4.2, at=pt(-2.4, -0.9), xlabel="\\log_{10} t", ylabel="\\log_{10}")
+        self.play(m.Create(ax), run_time=0.8)
+        t = d["te"].astype(float)
+        idx = np.unique(np.logspace(0, np.log10(len(t)), 160).astype(int)) - 1
+        lt = np.log10(t[idx])
+        P = np.column_stack([lt, np.log10(d["P"][idx])])
+        N = np.column_stack([lt, np.log10(d["N"][idx])])
+        R = np.column_stack([lt, np.log10(d["R2"][idx])])
+        pc = float(d["pc"])
+        rows = [(P, MAGENTA, f"survival $P(t) \\sim t^{{-{float(d['delta']):.3f}}}$"),
+                (N, TEAL, f"active sites $N(t) \\sim t^{{{float(d['theta']):.3f}}}$"),
+                (R, ORANGE, f"spread $R^2(t) \\sim t^{{{float(d['z2']):.2f}}}$")]
+        y = 1.2
+        for X, col, lab in rows:
+            self.trace(ax, X, color=col, run_time=2.0)
+            self.play(m.FadeIn(prose(lab, font_size=24, color=col).move_to(pt(4.2, y))), run_time=0.5)
+            y -= 0.7
+            self.next_slide(lab[:30])
+        msg = prose(f"straight lines on log axes only at $p = {pc:.4f}$:\nno typical size, no typical lifetime",
+                    font_size=24, color=YELLOW, width=5.2).move_to(pt(4.0, -1.6))
+        self.play(m.FadeIn(msg), run_time=0.6)
+        self.wait(HOLD)
+        self.next_slide("dp exponents")
         self.clear()
