@@ -99,7 +99,7 @@ figure.missing .ph { padding: 3rem 1rem; background: repeating-linear-gradient(4
 }
 
 @page { size: A4; margin: 20mm 18mm 20mm 18mm;
-  @bottom-left { content: "\25B6  Animations and slide decks play only in the online book: zetaone.github.io/Statistical-Mechanics-of-Neurons";
+  @bottom-left { content: "\25B6  Animations and slide decks play only in the online book: zetaone.github.io/Statistical-Mechanics-of-Neuronal-Dynamics";
     font: 7.2pt/1.2 system-ui, sans-serif; color: #8a5a10; vertical-align: middle; width: 86%; }
   @bottom-right { content: counter(page); font: 10pt Georgia, serif; color: #777; } }
 @page :first { @bottom-right { content: none; } }

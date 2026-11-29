@@ -36,11 +36,11 @@ import book_theme  # noqa: E402  (the reader's Light/Dark themes in the cover's 
 
 TITLE = "Statistical Mechanics of Neuronal Dynamics"
 BOOK_TITLE = "Statistical Mechanics of Neuronal Dynamics"
-SITE = "https://zetaone.github.io/Statistical-Mechanics-of-Neurons/"
+SITE = "https://zetaone.github.io/Statistical-Mechanics-of-Neuronal-Dynamics/"
 WCB = "https://zetaone.github.io/Wilson-Cowan-Notebook/"     # the companion book
 PAPER = WCB
 PYX, XWEB, GH = "https://zetaone.github.io/pyauto-xpp/", "https://zetaone.github.io/XPPAUT-Web/", \
-    "https://github.com/ZetaOne/Statistical-Mechanics-of-Neurons"
+    "https://github.com/ZetaOne/Statistical-Mechanics-of-Neuronal-Dynamics"
 BOOKS = "https://zetaone.github.io/NLD-Computational-Neuroscience/"   # all the books of the series
 EDITOR = PYX + "editor/"                                   # pyauto-xpp's editor (runs on the reader's computer)
 

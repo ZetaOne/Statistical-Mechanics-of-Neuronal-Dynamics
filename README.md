@@ -1,6 +1,6 @@
 # Statistical Mechanics of Neuronal Dynamics
 
-**The website: https://zetaone.github.io/Statistical-Mechanics-of-Neurons/**
+**The website: https://zetaone.github.io/Statistical-Mechanics-of-Neuronal-Dynamics/**
 
 *Statistical Mechanics of Neuronal Dynamics*: a book for readers with basic statistical mechanics, starting with a primer, on what
 statistical physics says about networks of neurons.

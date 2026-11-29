@@ -37,9 +37,31 @@ def enlarge_text(fig, t=T, column_px=730, tick_px=12.5, text_px=13.5, cap=2.4):
                     ax.tick_params(axis=name, which=which, labelsize=size(ticks[0].label1.get_fontsize(), tick_px))
     tick_labels = {id(lb) for ax in fig.axes for a in (ax.xaxis, ax.yaxis)
                    for tk in a.get_major_ticks() + a.get_minor_ticks() for lb in (tk.label1, tk.label2)}
+    originals = {}
     for o in fig.findobj(Text):
         if id(o) not in tick_labels and o.get_text():
+            originals[id(o)] = o.get_fontsize()
             o.set_fontsize(size(o.get_fontsize(), text_px))
+    fit_titles(fig, originals)
+
+
+def fit_titles(fig, originals):
+    """Panel titles no wider than their panel (and clear of the (a), (b) label): shrink an enlarged title
+    until it fits, but never below its original size."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    for ax in fig.axes:
+        box = ax.get_window_extent(r)
+        for t in (ax.title, ax._left_title, ax._right_title):
+            if not t.get_text():
+                continue
+            lo = originals.get(id(t), t.get_fontsize())
+            for _ in range(12):
+                w = t.get_window_extent(r).width
+                room = box.width * (0.88 if t is ax.title else 1.0)     # leave space for the panel label
+                if w <= room or t.get_fontsize() <= lo:
+                    break
+                t.set_fontsize(max(lo, t.get_fontsize() * max(0.85, room / w)))
 
 
 def thicken(fig, k=K):

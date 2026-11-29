@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parents[2] / "simmcp" / "additions"))
 import numpy as np
+_trapz = getattr(np, "trapezoid", None) or np.trapz   # NumPy 2 renamed trapz
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import ufl
@@ -96,7 +97,7 @@ def fem_ray_fluxes(fp):
     for e, n in (((1, 0), (0, -1)), ((0, -1), (-1, 0)), ((-1, 0), (0, 1)), ((0, 1), (1, 0))):
         x, y = 0.5 + e[0] * r, 0.5 + e[1] * r
         J1, J2, _ = fem_current(fp, x, y)
-        out.append(np.trapz(J1 * n[0] + J2 * n[1], r))
+        out.append(_trapz(J1 * n[0] + J2 * n[1], r))
     return np.array(out)
 
 
