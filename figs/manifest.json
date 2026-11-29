@@ -150,6 +150,12 @@
   "script": "ch06_figs.py",
   "wide": true
  },
+ "ch07_coloured": {
+  "file": "ch07_coloured.svg",
+  "png": "ch07_coloured.png",
+  "script": "add18_lif2d.py",
+  "wide": true
+ },
  "ch07_density": {
   "file": "ch07_density.svg",
   "png": "ch07_density.png",

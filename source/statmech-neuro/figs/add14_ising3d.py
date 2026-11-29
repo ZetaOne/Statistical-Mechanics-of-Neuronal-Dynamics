@@ -25,8 +25,7 @@ import numba as nb
 import matplotlib.pyplot as plt
 import figkit as K
 
-SCRATCH = Path(os.environ.get("ADD_SCRATCH", "/tmp/claude-1000/-home-aiman-Documents-Jeevan-Claude-Manimation-Science/"
-                              "7271c269-c555-4670-914e-dea27425785c/scratchpad/agentF"))
+SCRATCH = Path(os.environ.get("ADD_SCRATCH", str(Path(__file__).resolve().parents[3] / "sim-runs" / "agents" / "agentF")))
 SCRATCH.mkdir(parents=True, exist_ok=True)
 TC2 = 2 / np.log(1 + np.sqrt(2))
 LIT = {3: 4.5115, 4: 6.680}             # literature (simple cubic; 4-D hypercubic), compared only at the end

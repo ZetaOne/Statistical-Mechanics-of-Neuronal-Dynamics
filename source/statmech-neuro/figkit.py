@@ -16,6 +16,9 @@ import numpy as np
 
 import figtheme
 
+if not hasattr(np, "trapz"):                 # NumPy 2 renamed trapz; the scripts were written for 1.x
+    np.trapz = np.trapezoid
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOK = ROOT / "rendered-anims" / "statmech-neuro" / "book"

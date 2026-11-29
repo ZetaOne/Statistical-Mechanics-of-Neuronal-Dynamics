@@ -26,8 +26,7 @@ import numba as nb
 import matplotlib.pyplot as plt
 import figkit as K
 
-SCRATCH = Path(os.environ.get("ADD_SCRATCH", "/tmp/claude-1000/-home-aiman-Documents-Jeevan-Claude-Manimation-Science/"
-                              "7271c269-c555-4670-914e-dea27425785c/scratchpad/agentF"))
+SCRATCH = Path(os.environ.get("ADD_SCRATCH", str(Path(__file__).resolve().parents[3] / "sim-runs" / "agents" / "agentF")))
 SCRATCH.mkdir(parents=True, exist_ok=True)
 LIT_PC, LIT_DELTA, LIT_THETA, LIT_2Z = 0.2873, 0.451, 0.230, 2 / 1.766   # literature, compared only at the end
 
