@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE / "vendor"))
 import make_site as M  # noqa: E402  (the pyauto-xpp site: themes, Display panel, Prism)
 import book_theme  # noqa: E402  (the reader's Light/Dark themes in the cover's colours)
 
-TITLE = "Statistical-Mechanics-of-Neurons"
+TITLE = "Statistical Mechanics of Neuronal Dynamics"
 BOOK_TITLE = "Statistical Mechanics of Neuronal Dynamics"
 SITE = "https://zetaone.github.io/Statistical-Mechanics-of-Neurons/"
 WCB = "https://zetaone.github.io/Wilson-Cowan-Notebook/"     # the companion book

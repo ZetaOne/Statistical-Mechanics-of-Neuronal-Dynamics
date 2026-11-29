@@ -1,4 +1,4 @@
-# Statistical-Mechanics-of-Neurons
+# Statistical Mechanics of Neuronal Dynamics
 
 **The website: https://zetaone.github.io/Statistical-Mechanics-of-Neurons/**
 
